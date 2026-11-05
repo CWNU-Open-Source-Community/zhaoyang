@@ -4,20 +4,20 @@
 
 ## 页面预览
 
-390 × 844 手机视口，在 Windows 电脑上截取原始 PNG，再无缩放裁切页面区域。图片展示同一套 Android 前端的浏览器预览，使用虚构展示数据；点击图片可查看原图。
+以下为网页 Demo 的电脑截图，保留提供的原始 PNG 与手机外框；点击图片可查看原图。连接、导入和缓存状态以截图时为准。
 
 <table>
   <tr><th>朝阳码</th><th>课表</th><th>学习</th></tr>
   <tr>
     <td><a href="docs/screenshots/campus.png"><img src="docs/screenshots/campus.png" width="240" alt="朝阳码：校园卡和生活服务" /></a></td>
-    <td><a href="docs/screenshots/timetable.png"><img src="docs/screenshots/timetable.png" width="240" alt="课表：按周浏览课程" /></a></td>
+    <td><a href="docs/screenshots/timetable.png"><img src="docs/screenshots/timetable.png" width="240" alt="课表：导入入口" /></a></td>
     <td><a href="docs/screenshots/learning.png"><img src="docs/screenshots/learning.png" width="240" alt="学习：学习通待办" /></a></td>
   </tr>
-  <tr><th>公告</th><th>我的</th><th>个性化</th></tr>
+  <tr><th>公告</th><th>我的</th><th></th></tr>
   <tr>
     <td><a href="docs/screenshots/notices.png"><img src="docs/screenshots/notices.png" width="240" alt="公告：教务处和自选学院通知" /></a></td>
     <td><a href="docs/screenshots/profile.png"><img src="docs/screenshots/profile.png" width="240" alt="我的：账户与校园资料" /></a></td>
-    <td><a href="docs/screenshots/appearance.png"><img src="docs/screenshots/appearance.png" width="240" alt="个性化：字体、字号和行距" /></a></td>
+    <td></td>
   </tr>
 </table>
 
