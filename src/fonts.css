@@ -1,0 +1,22 @@
+/* Adobe Source Han Serif, Simplified Chinese variable font; SIL OFL 1.1. */
+@font-face {
+  font-family: 'Source Han Serif Campus';
+  src: url('/fonts/SourceHanSerifCN-VF.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  --font-campus: 'Source Han Serif Campus', 'Source Han Serif SC', serif;
+  font-family: var(--font-campus);
+  font-synthesis: none;
+}
+
+.phone, .phone button, .phone input, .phone select, .phone textarea {
+  font-family: var(--font-campus);
+}
+
+.card-stamp {
+  font-family: var(--font-campus);
+}

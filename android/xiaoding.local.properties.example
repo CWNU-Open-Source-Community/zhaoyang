@@ -1,0 +1,5 @@
+# Obtain the permitted client configuration before using Xiaoding account services.
+# Copy to xiaoding.local.properties. This private file must not be committed.
+XIAODING_AES_KEY=
+XIAODING_AES_IV=
+XIAODING_CLIENT_SECRET=

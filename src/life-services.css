@@ -1,0 +1,152 @@
+.life-campus-section { margin-top: 18px; }
+.life-campus-section .section-head { margin-bottom: 3px; }
+.life-campus-entry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.life-campus-entry > button { display: flex; align-items: center; gap: 11px; min-height: 77px; padding: 10px 13px; border-radius: 14px; text-align: left; background: var(--paper); }
+.life-campus-entry > button > span { display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.life-campus-entry strong { font-size: 15px; font-weight: 600; }
+.life-campus-entry small { color: var(--muted); font-size: 11px; }
+.life-campus-entry svg.campus-service-art { width: 48px; height: 48px; }
+.life-services { outline: 0; padding-bottom: 2px; }
+.life-services textarea { font: inherit; color: var(--ink); background: var(--base); border: 1px solid var(--line); border-radius: 11px; padding: 12px; width: 100%; resize: vertical; font-size: 13px; line-height: 1.65; }
+.life-services textarea:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.life-back { display: flex; align-items: center; gap: 6px; min-height: 44px; width: 100%; color: var(--red); font-size: 13px; margin: -9px 0 13px; }
+.life-back > span { color: var(--muted); margin-left: auto; font-size: 11px; }
+.life-provider-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: -3px; }
+.life-provider-tabs > button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 75px; border-radius: 14px; background: #f0e9e3; border: 1px solid transparent; color: #78626b; }
+.life-provider-tabs > button.selected { background: #f3e6e5; color: var(--red); border-color: #b987915e; }
+.life-provider-tabs > button svg { width: 46px; height: 46px; }
+.life-provider-tabs > button > span { font-size: 16px; font-weight: 600; }
+.life-home-intro { margin: 26px 0 17px; }
+.life-home-intro h3 { font-size: 20px; font-weight: 600; line-height: 1.5; }
+.life-home-intro p { font-size: 12px; color: var(--muted); line-height: 1.9; margin-top: 8px; }
+.life-note { font-size: 12px; line-height: 1.85; color: var(--muted); margin-top: 16px; overflow-wrap: anywhere; }
+.life-local-note { font-size: 11px; text-align: center; margin: 6px 0 2px; }
+.life-account-entry { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 67px; border-bottom: 1px solid var(--line); margin-top: 15px; text-align: left; }
+.life-account-entry > span { display: grid; place-items: center; width: 27px; color: var(--red); }
+.life-account-entry > strong { font-size: 14px; font-weight: 500; flex: 1; }
+.life-account-entry > small { color: var(--muted); font-size: 11px; }
+.life-account-entry > svg { color: #9d8590; }
+.life-saved-device { display: flex; gap: 12px; align-items: center; min-height: 80px; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+.life-saved-device > .campus-service-art { width: 42px; height: 42px; }
+.life-saved-device > span { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+.life-saved-device strong { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.life-saved-device small { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.life-saved-device > svg:last-child { color: #a08b92; }
+.life-viewfinder { background: #eee7e2; border: 1px solid #e5d9d7; width: 100%; aspect-ratio: 1.25; border-radius: 19px; overflow: hidden; position: relative; display: grid; place-items: center; }
+.life-viewfinder.is-active { background: #34272d; }
+.life-viewfinder video { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.life-viewfinder video[hidden] { display: none; }
+.life-scan-placeholder { display: flex; flex-direction: column; align-items: center; gap: 13px; color: #8e5e6a; padding: 16px; }
+.life-scan-placeholder > strong { font-size: 14px; font-weight: 500; }
+.life-scan-placeholder > span { font-size: 11px; color: #99818b; }
+.life-scan-reticle { width: 68%; aspect-ratio: 1; position: absolute; border: 2px solid #fff8eb; border-radius: 15px; box-shadow: 0 0 0 100px #34272d32; }
+.life-photo-button { margin-top: 10px; }
+.life-scanner > .life-note { text-align: center; font-size: 11px; margin-top: 12px; }
+.life-manual { border-top: 1px solid var(--line); margin-top: 23px; }
+.life-manual summary, .life-install-help summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 14px 0; min-height: 48px; line-height: 1.8; }
+.life-manual .field-label { margin: 6px 0 12px; }
+.life-manual .secondary-button { margin-top: 0; }
+.life-error { color: var(--red); background: #f4e6e6; border-radius: 10px; font-size: 12px; line-height: 1.85; padding: 12px 14px; margin-top: 16px; overflow-wrap: anywhere; }
+.life-device-heading { display: flex; align-items: center; gap: 15px; margin: 4px 0 20px; }
+.life-device-heading > .campus-service-art { width: 64px; height: 64px; }
+.life-device-heading > div { flex: 1; min-width: 0; }
+.life-device-heading span { font-size: 11px; color: var(--muted); }
+.life-device-heading h3 { font-size: 20px; font-weight: 600; margin-top: 6px; line-height: 1.65; overflow-wrap: anywhere; }
+.life-verification { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border-radius: 9px; font-size: 12px; background: #eee5e1; color: #876974; }
+.life-verification.is-verified { color: #52694f; background: #e7e9df; }
+.life-device-data { padding: 0; margin: 15px 0 0; }
+.life-device-data > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.8; }
+.life-device-data dt { color: var(--muted); }
+.life-device-data dd { text-align: right; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.life-checked { font-size: 11px; color: var(--muted); margin-top: 8px; }
+.life-retry { min-height: 44px; gap: 6px; color: var(--red); }
+.life-device-actions { display: flex; justify-content: space-between; gap: 15px; margin-top: 15px; }
+.life-device-actions > button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 6px; font-size: 12px; color: var(--muted); }
+.life-rename > .field-label { margin: 20px 0 10px; }
+.life-rename > div { display: flex; gap: 10px; }
+.life-rename > div > button { flex: 1; margin-top: 0; }
+.life-native-symbol { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 19px; background: #f0e4e6; color: var(--red); margin: 6px 0 22px; }
+.life-native > h3 { font-size: 22px; font-weight: 600; }
+.life-handoff-device { display: flex; align-items: center; gap: 13px; background: var(--base); padding: 14px; border-radius: 13px; margin: 20px 0; }
+.life-handoff-device > .campus-service-art { width: 44px; height: 44px; }
+.life-handoff-device > span { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.life-handoff-device strong { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.life-handoff-device small { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.life-handoff-status { background: var(--base); padding: 12px 14px; border-radius: 10px; }
+.life-install-help { margin-top: 18px; border-top: 1px solid var(--line); }
+.life-install-help .life-note { margin-top: 0; }
+.life-download-pending { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); padding: 15px 0 5px; }
+.life-account-intro > span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: #f0e4e6; color: var(--red); margin-bottom: 20px; }
+.life-account-intro h3 { font-size: 22px; font-weight: 600; }
+.life-account-intro p { font-size: 12px; color: var(--muted); line-height: 1.85; margin: 10px 0 23px; }
+.life-sms-field { display: flex; gap: 9px; align-items: stretch; }
+.life-sms-field > input { min-width: 0; flex: 1; }
+.life-sms-field > button { background: #ede0df; color: var(--red); border-radius: 11px; width: 112px; min-height: 47px; padding: 8px; flex-shrink: 0; font-size: 12px; }
+.life-sms-status { margin-top: -7px; font-size: 11px; }
+.life-account-connected { padding: 18px 0 7px; color: var(--red); }
+.life-account-connected h3 { font-size: 22px; margin: 17px 0 9px; font-weight: 600; }
+.life-account-connected > span { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.xiaoding-captcha { margin-top: 19px; padding: 0 0 4px; border-top: 1px solid var(--line); }
+.xiaoding-captcha-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+.xiaoding-captcha-heading > strong { font-size: 13px; font-weight: 500; }
+.xiaoding-captcha-heading > button { color: var(--red); gap: 5px; }
+.xiaoding-captcha-images { position: relative; overflow: hidden; width: 100%; background: var(--base); outline: 1px solid var(--line); border-radius: 9px; user-select: none; }
+.xiaoding-captcha-background { display: block; width: 100%; height: 100%; object-fit: fill; }
+.xiaoding-captcha-piece { position: absolute; top: 0; pointer-events: none; object-fit: fill; }
+.xiaoding-captcha-slider { display: flex; flex-direction: column; margin-top: 12px; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.xiaoding-captcha-slider input { accent-color: var(--red); padding: 0; min-height: 44px; border: 0; background: transparent; cursor: ew-resize; }
+.xiaoding-captcha > .secondary-button { margin-top: 3px; min-height: 44px; font-size: 12px; }
+.xiaoding-captcha > .life-note { margin: 0 0 10px; font-size: 11px; }
+.xiaoding-captcha-verified { display: flex; align-items: center; gap: 7px; color: #52694f; background: #e7e9df; padding: 13px; border-radius: 10px; font-size: 12px; }
+.xiaoding-account-identity { display: flex; align-items: center; gap: 12px; padding: 7px 0 20px; color: var(--red); }
+.xiaoding-account-identity > span { display: flex; flex-direction: column; gap: 7px; }
+.xiaoding-account-identity strong { color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.5; }
+.xiaoding-account-identity small { color: var(--muted); font-size: 12px; }
+.xiaoding-wallet { background: var(--base); border-radius: 15px; padding: 20px; }
+.xiaoding-wallet > span { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+.xiaoding-wallet > strong { display: block; font-size: 34px; font-weight: 600; letter-spacing: -.02em; margin: 13px 0 9px; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.xiaoding-wallet > strong > small { font-size: 18px; margin-right: 5px; }
+.xiaoding-wallet > p { color: var(--muted); font-size: 12px; line-height: 1.85; }
+.xiaoding-wallet-available { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid #dcd0cc; margin-top: 17px; padding-top: 13px; font-size: 12px; }
+.xiaoding-wallet-available > span { color: var(--muted); }
+.xiaoding-wallet-available > strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.xiaoding-logout { display: flex; align-items: center; gap: 6px; margin: 13px auto 0; }
+.xiaoding-bills-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; min-height: 170px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.xiaoding-bills-state > .secondary-button { margin: 0; }
+.xiaoding-bills-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.xiaoding-bills-heading h3 { font-size: 20px; font-weight: 600; }
+.xiaoding-bills-heading .text-button { gap: 5px; }
+.xiaoding-bills-note { font-size: 11px; margin-top: 3px; margin-bottom: 9px; }
+.xiaoding-bill { border-bottom: 1px solid var(--line); }
+.xiaoding-bill > summary { display: flex; align-items: center; gap: 11px; min-height: 90px; padding: 14px 0; cursor: pointer; list-style: none; }
+.xiaoding-bill > summary::-webkit-details-marker { display: none; }
+.xiaoding-bill > summary > span { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.xiaoding-bill > summary strong { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.xiaoding-bill > summary small { font-size: 11px; color: var(--muted); line-height: 1.7; }
+.xiaoding-bill > summary .xiaoding-bill-amount { text-align: right; flex: 0 0 auto; max-width: 40%; }
+.xiaoding-bill-amount > strong { font-variant-numeric: tabular-nums; }
+.xiaoding-bill-amount > small[data-state="pending"], .xiaoding-bill-amount > small[data-state="awaiting-confirmation"] { color: var(--red); }
+.xiaoding-bill > summary > svg { color: var(--muted); }
+.xiaoding-bill[open] > summary > svg { transform: rotate(90deg); }
+.xiaoding-bill > dl { margin-top: 0; margin-bottom: 13px; }
+.xiaoding-bill > dl > div:last-child { border-bottom: 0; }
+.xiaoding-bills-pagination { display: flex; align-items: center; justify-content: space-between; gap: 6px; position: sticky; bottom: -12px; padding: 13px 0 4px; background: var(--paper); }
+.xiaoding-bills-pagination > button { display: flex; align-items: center; gap: 3px; min-height: 44px; padding: 0 4px; color: var(--red); font-size: 12px; }
+.xiaoding-bills-pagination > span { font-size: 11px; color: var(--muted); }
+.xiaoding-water-state { margin-top: 18px; padding-top: 3px; border-top: 1px solid var(--line); }
+.xiaoding-water-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.xiaoding-water-heading h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.xiaoding-water-heading > button { color: var(--red); }
+.xiaoding-water-state > .life-note { margin-top: 5px; }
+.xiaoding-water-device { font-size: 13px; line-height: 1.8; color: var(--ink); }
+.xiaoding-water-state > .life-device-data { margin-top: 7px; }
+.xiaoding-cloud-details { margin-top: 5px; }
+.xiaoding-cloud-details > summary { min-height: 44px; padding: 12px 0; color: var(--muted); font-size: 11px; cursor: pointer; }
+.xiaoding-cloud-details > .life-device-data { margin-top: 0; }
+.xiaoding-water-sources { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 2px 0 15px; }
+.xiaoding-water-sources > div { display: flex; flex-direction: column; gap: 6px; background: var(--base); padding: 11px 13px; border-radius: 10px; font-size: 12px; }
+.xiaoding-water-sources span { color: var(--muted); font-size: 11px; }
+.xiaoding-water-sources strong { font-weight: 500; }
+.xiaoding-water-sources strong[data-state="unavailable"] { color: var(--red); }
+.xiaoding-water-record + .xiaoding-water-record { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 10px; }
+@media (max-width: 370px) { .life-campus-entry > button { gap: 7px; padding: 10px; } .life-campus-entry svg.campus-service-art { width: 43px; height: 43px; } .life-device-data > div { grid-template-columns: 77px minmax(0, 1fr); } }

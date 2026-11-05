@@ -1,0 +1,6 @@
+/* Android supplies system bars; the app keeps the original paper, ink and art. */
+.native-app.demo-stage { display: block; padding: 0; height: 100dvh; min-height: 0; }
+.native-app .phone { width: 100%; max-width: none; height: 100dvh; min-height: 0; border-radius: 0; box-shadow: none; }
+.native-app .bottom-nav { padding-bottom: calc(12px + env(safe-area-inset-bottom)); flex-basis: calc(var(--nav-height) + env(safe-area-inset-bottom)); height: calc(var(--nav-height) + env(safe-area-inset-bottom)); }
+.native-app .bottom-nav::after { display: none; }
+.native-app .sheet { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }

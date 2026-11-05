@@ -1,0 +1,45 @@
+.live-example-entry { color: #936979; }
+.live-campus-page .card-person p { max-width: 205px; }
+.live-campus-page .card-person h2 { max-width: 235px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.campus-connection-message { margin: 17px 1px 0; font-size: 13px; line-height: 1.8; color: #8b707c; }
+.campus-connection-message.is-error { color: #963e4c; }
+.campus-login-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 0 13px; margin-top: 10px; padding-bottom: 5px; }
+.campus-login-entry a { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.campus-login-entry > span { font-size: 11px; color: #9b8490; }
+.campus-connected-label { color: #966a7a; font-size: 11px; }
+.live-campus-balance { width: 100%; position: relative; text-align: left; padding: 20px 21px; border-radius: 15px; background: #fcfaf7; }
+.live-campus-balance > strong { display: block; margin-top: 10px; font-size: 34px; font-weight: 550; line-height: 1.15; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.live-campus-balance > strong > small { font-size: 18px; margin-right: 4px; }
+.live-campus-balance > strong > span { font-size: 25px; }
+.campus-card-status { position: absolute; right: 20px; bottom: 25px; max-width: 110px; color: #977c89; font-size: 12px; line-height: 1.6; text-align: right; }
+.campus-disconnect { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 11px; color: #a18a96; width: 100%; margin-top: 13px; }
+.campus-connection-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 8px 0 14px; }
+.campus-connection-heading strong { font-size: 20px; font-weight: 550; }
+.campus-connection-heading span { font-size: 13px; color: #937583; }
+.campus-details-disconnect { width: 100%; margin-top: 12px; }
+.campus-example-return { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; justify-content: center; color: #963e4c; font-size: 12px; margin-top: 12px; }
+
+.phone .live-campus-accounts > a { display: block; padding: 0 19px; text-align: left; color: var(--ink); }
+.phone .live-campus-accounts .campus-fee-word { font-size: 18px; line-height: 36px; letter-spacing: 0; }
+.live-campus-accounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.live-campus-accounts > * { min-width: 0; }
+.campus-fee-foot { overflow: hidden; white-space: nowrap; }
+.campus-fee-foot > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.campus-fee-foot > svg { margin-left: auto; }
+.phone .campus-services > a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 88px; color: inherit; text-align: center; }
+.phone .campus-services > a > span { width: 56px; height: 56px; display: grid; place-items: center; }
+.phone .campus-services > a > strong { font-size: 11px; font-weight: 500; color: #735c67; }
+.campus-services-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #963e4c; font-size: 11px; margin-top: 6px; }
+.campus-services-error button { min-height: 44px; min-width: 44px; flex-shrink: 0; }
+.campus-services-loading { font-size: 11px; color: #a18894; }
+.campus-module-state { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 18px 0; text-align: center; color: #977b89; font-size: 13px; line-height: 1.8; }
+.campus-module-state .secondary-button { margin-top: 5px; max-width: 190px; }
+.campus-module-updated { margin-top: 18px; font-size: 11px; color: #a18894; }
+.live-transaction-list .transaction { gap: 12px; }
+.live-transaction-list .transaction > span { min-width: 0; flex: 1; }
+.live-transaction-list .transaction strong { overflow-wrap: anywhere; line-height: 1.6; }
+.live-transaction-list .transaction > b { white-space: nowrap; font-size: 16px; flex-shrink: 0; }
+.campus-bill-pagination { position: sticky; bottom: -12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 0 2px; margin-top: 15px; background: #fcfaf7; }
+.campus-bill-pagination > button { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 0 8px; font-size: 12px; color: #963e4c; }
+.campus-bill-pagination > span { color: #9b7c8b; font-size: 11px; }
+@media (max-width: 370px) { .phone .live-campus-accounts > a { padding: 0 16px; } }

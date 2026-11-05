@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+xiaoding.local.properties
+*.hprof
+verification/tools/
+verification/vendor-apk/

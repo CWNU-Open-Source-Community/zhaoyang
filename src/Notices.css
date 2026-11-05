@@ -1,0 +1,21 @@
+.notice-college-choice { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; padding: 15px 1px 5px; min-height: 48px; color: var(--muted); }
+.notice-college-choice > span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.7; color: #876b78; }
+.notice-college-choice > small { flex-shrink: 0; font-size: 11px; }
+.notice-college-choice > svg { flex-shrink: 0; }
+.phone .notice-source-filters { justify-content: flex-start; gap: 25px; margin-top: 5px; }
+.notice-update { display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 10px; color: var(--muted); min-height: 36px; margin-top: 5px; }
+.notices-page .notice-toolbar { margin-top: 8px; }
+.notice-load-message, .notice-source-message { color: #987078; font-size: 11px; line-height: 1.9; margin: 5px 0; }
+.notice-load-message { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notice-load-message > button { font-size: 11px; color: var(--red); min-height: 44px; padding-left: 9px; flex-shrink: 0; }
+.notice-source-picker > .paragraph { margin-top: 0; }
+.notice-source-picker > .search-field { margin-bottom: 9px; }
+.notice-source-option { padding: 11px 0; gap: 15px; }
+.notice-source-option > svg { color: var(--red); flex-shrink: 0; }
+.notice-source-option:disabled { opacity: .52; cursor: default; }
+.notice-source-option:disabled:active { transform: none; }
+.notice-meta .notice-date-missing { margin-left: auto; font-weight: 400; color: var(--muted); }
+.notice-picker-empty { text-align: center; color: var(--muted); font-size: 12px; padding: 30px 0; }
+.notice-refreshing > svg { animation: notice-refresh-turn 1s linear infinite; }
+@keyframes notice-refresh-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .notice-refreshing > svg { animation: none; } }

@@ -1,0 +1,298 @@
+[
+  {
+    "id": "academic",
+    "name": "教务处",
+    "kind": "academic",
+    "url": "https://jwc.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://jwc.cwnu.edu.cn/"
+  },
+  {
+    "id": "mkszyxy",
+    "name": "马克思主义学院",
+    "kind": "college",
+    "url": "https://mkszyxy.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://mkszyxy.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u5_\"]",
+    "dateSelector": "a > span",
+    "titleSelector": "p.color"
+  },
+  {
+    "id": "es",
+    "name": "教育学院",
+    "kind": "college",
+    "url": "https://es.cwnu.edu.cn/tzgg/tzgg.htm",
+    "homepage": "https://es.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u7_\"]",
+    "dateSelector": "a > span",
+    "titleSelector": "em"
+  },
+  {
+    "id": "cll",
+    "name": "文学院",
+    "kind": "college",
+    "url": "https://cll.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://cll.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u14_\"]",
+    "dateSelector": "a > span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "sjc",
+    "name": "新闻传播学院",
+    "kind": "college",
+    "url": "https://sjc.cwnu.edu.cn/xydt/tzgg.htm",
+    "homepage": "https://sjc.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u10_\"]",
+    "dateSelector": "a > span",
+    "titleSelector": "em"
+  },
+  {
+    "id": "hc",
+    "name": "历史文化学院(考古文博学院)",
+    "kind": "college",
+    "url": "https://hc.cwnu.edu.cn/ywgk1/gggs.htm",
+    "homepage": "https://hc.cwnu.edu.cn/",
+    "selector": ".list > ul > li",
+    "dateSelector": "span.date",
+    "titleSelector": "h3.text"
+  },
+  {
+    "id": "fl",
+    "name": "外国语学院",
+    "kind": "college",
+    "url": "https://fl.cwnu.edu.cn/wydt/tzgg.htm",
+    "homepage": "https://fl.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u5_\"]",
+    "dateSelector": "span.date",
+    "titleSelector": "a"
+  },
+  {
+    "id": "pa",
+    "name": "政治与行政学院",
+    "kind": "college",
+    "url": "https://pa.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://pa.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u9_\"]",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "mng",
+    "name": "管理学院",
+    "kind": "college",
+    "url": "https://mng.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://mng.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u8_\"]",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "lu",
+    "name": "继续教育学院",
+    "kind": "college",
+    "url": "https://lu.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://lu.cwnu.edu.cn/",
+    "selector": ".list2 > ul > li",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "law",
+    "name": "法学院",
+    "kind": "college",
+    "url": "https://law.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://law.cwnu.edu.cn/",
+    "selector": ".text-list > ul > li",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "business",
+    "name": "商学院",
+    "kind": "college",
+    "url": "https://business.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://business.cwnu.edu.cn/",
+    "selector": ".tolis > ul > li",
+    "titleSelector": "a"
+  },
+  {
+    "id": "gdzy",
+    "name": "高等职业技术师范学院（四川省教师继续教育西华师大培训中心）",
+    "kind": "college",
+    "url": "https://gdzy.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://gdzy.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u10_\"]",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "art",
+    "name": "美术学院",
+    "kind": "college",
+    "url": "https://art.cwnu.edu.cn/xygg.htm",
+    "homepage": "https://art.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u4_\"]",
+    "dateSelector": ".date_box span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "sfxy",
+    "name": "书法学院",
+    "kind": "college",
+    "url": "https://sfxy.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://sfxy.cwnu.edu.cn/",
+    "selector": ".tolis > ul > li",
+    "titleSelector": "a"
+  },
+  {
+    "id": "mi",
+    "name": "数学科学学院",
+    "kind": "college",
+    "url": "https://mi.cwnu.edu.cn/xygg.htm",
+    "homepage": "https://mi.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u3_\"]",
+    "dateSelector": "span.time-fr",
+    "titleSelector": "a"
+  },
+  {
+    "id": "eie",
+    "name": "电子信息工程学院",
+    "kind": "college",
+    "url": "https://eie.cwnu.edu.cn/ywdt/tzgg.htm",
+    "homepage": "https://eie.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u7_\"]",
+    "dateSelector": "p.time",
+    "titleSelector": "span.tit",
+    "dateFormat": "month-day-year"
+  },
+  {
+    "id": "chem",
+    "name": "化学化工学院",
+    "kind": "college",
+    "url": "https://chem.cwnu.edu.cn/dqgz/tzgg.htm",
+    "homepage": "https://chem.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u8_\"]",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "cese",
+    "name": "环境科学与工程学院",
+    "kind": "college",
+    "url": "https://cese.cwnu.edu.cn/xwzx/tzgg.htm",
+    "homepage": "https://cese.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u6_\"]",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "life",
+    "name": "生命科学学院",
+    "kind": "college",
+    "url": "https://life.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://life.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u8_\"]",
+    "dateSelector": "a > span",
+    "titleSelector": "em"
+  },
+  {
+    "id": "lr",
+    "name": "地理科学学院",
+    "kind": "college",
+    "url": "https://lr.cwnu.edu.cn/xwzx/tzgg.htm",
+    "homepage": "https://lr.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u8_\"]",
+    "dateSelector": "span.label_datatime",
+    "titleSelector": "a"
+  },
+  {
+    "id": "jsj",
+    "name": "计算机学院",
+    "kind": "college",
+    "url": "https://jsj.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://jsj.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u8_\"]",
+    "dateSelector": "a > span",
+    "titleSelector": "em"
+  },
+  {
+    "id": "cdjyxy",
+    "name": "学前与初等教育学院",
+    "kind": "college",
+    "url": "https://cdjyxy.cwnu.edu.cn/xwzx/tzgg.htm",
+    "homepage": "https://cdjyxy.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u5_\"]",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "teacher",
+    "name": "教师教育学院",
+    "kind": "college",
+    "url": "https://teacher.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://teacher.cwnu.edu.cn/",
+    "selector": ".text-list > ul > li",
+    "dateSelector": "span.ddd",
+    "titleSelector": "a"
+  },
+  {
+    "id": "fao",
+    "name": "国际学院",
+    "kind": "college",
+    "url": "https://fao.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://fao.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u4_\"]",
+    "dateSelector": "a > span",
+    "titleSelector": "em"
+  },
+  {
+    "id": "gxy",
+    "name": "国学院",
+    "kind": "college",
+    "url": "https://gxy.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://gxy.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u9_\"]",
+    "titleSelector": "a > p",
+    "dateFormat": "none"
+  },
+  {
+    "id": "music",
+    "name": "音乐舞蹈学院",
+    "kind": "college",
+    "url": "https://music.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://music.cwnu.edu.cn/",
+    "selector": ".lm_list > ul > li",
+    "dateSelector": "span",
+    "titleSelector": "a"
+  },
+  {
+    "id": "pe",
+    "name": "体育学院",
+    "kind": "college",
+    "url": "https://pe.cwnu.edu.cn/tzgg.htm",
+    "homepage": "https://pe.cwnu.edu.cn/",
+    "selector": "li[id^=\"line_u3_\"]",
+    "dateSelector": "span.time-fr",
+    "titleSelector": "a"
+  },
+  {
+    "id": "pei",
+    "name": "物理与天文学院",
+    "kind": "college",
+    "url": "https://pei.cwnu.edu.cn/index/tzgg.htm",
+    "homepage": "https://pei.cwnu.edu.cn/",
+    "selector": ".list_box16 > li",
+    "dateSelector": "h5 > span.fr",
+    "titleSelector": "font.overfloat-dot"
+  },
+  {
+    "id": "cxcy",
+    "name": "创新创业学院",
+    "kind": "college",
+    "url": "https://cxcy.cwnu.edu.cn/gzdt/tzgg.htm",
+    "homepage": "https://cxcy.cwnu.edu.cn/",
+    "selector": "#ctn-data > li",
+    "dateSelector": "span.date",
+    "titleSelector": "a"
+  }
+]

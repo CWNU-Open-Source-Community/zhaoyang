@@ -1,0 +1,31 @@
+{
+  "name": "zhaoyang",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:campus": "node --test server/campus-bridge.test.mjs server/electricity.test.mjs server/campus-qr.test.mjs server/campus-code.test.mjs src/campusClient.test.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:notices": "node server/notices-server.mjs",
+    "test:notices": "node --test server/notices.test.mjs src/noticesClient.test.mjs",
+    "test:life": "node --test shared/lifeDevices.test.mjs server/life-haile.test.mjs server/life-haile-account.test.mjs",
+    "test:xiaoding": "node --test server/xiaoding.test.mjs src/xiaodingClient.test.mjs",
+    "build": "vite build",
+    "preview": "node scripts/dev.mjs --preview",
+    "build:android:web": "node scripts/build-android-web.mjs",
+    "test:native": "node --test src/nativeBridge.test.mjs"
+  },
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.468.0",
+    "motion": "^12.23.0",
+    "qrcode-generator": "^1.4.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^6.4.0"
+  }
+}
