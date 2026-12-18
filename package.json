@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "oxlint --format unix",
+    "test": "node --test",
+    "test:ui": "playwright test",
     "test:campus": "node --test server/campus-bridge.test.mjs server/electricity.test.mjs server/campus-qr.test.mjs server/campus-code.test.mjs src/campusClient.test.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:notices": "node server/notices-server.mjs",
@@ -25,7 +28,9 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@vitejs/plugin-react": "^4.7.0",
+    "oxlint": "1.98.0",
     "vite": "^6.4.0"
   }
 }

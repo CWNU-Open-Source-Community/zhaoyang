@@ -85,6 +85,10 @@ Android 本地界面通过限定来源的消息桥调用原生功能；官方远
 
 ## 验证
 
+提交 PR 前可按 [CI 门禁与本地复现](docs/ci.md) 检查。运行 `npm run lint` 检查源码，`npm test` 运行全部 Node 测试。网页交互测试在 `npm run build` 后运行 `npm run test:ui`，首次使用需安装 Playwright 的 Chromium。浏览器使用本地测试数据和模拟原生桥。
+
+按模块排查时可单独运行以下命令。
+
 ```sh
 npm run test:native
 npm run test:campus
