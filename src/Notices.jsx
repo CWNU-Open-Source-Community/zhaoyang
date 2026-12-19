@@ -20,12 +20,18 @@ export default function Notices({ state, patch, open, notices }) {
   const list = items.filter(item => (source === 'all' || source === item.kind) && (filter !== '未读' || !state.read.includes(item.id)) && (filter !== '收藏' || state.saved.includes(item.id)) && `${item.title} ${item.source}`.toLocaleLowerCase().includes(search));
   const savedCount = items.filter(item => state.saved.includes(item.id)).length;
   const resetFilters = () => { setQuery(''); setSource('all'); setFilter('全部'); };
-  const chooseCollege = () => { notices.loadSources(); open('noticeSources'); };
+  const chooseCollege = (filterAfterSelection = false) => {
+    notices.loadSources();
+    open('noticeSources', id => {
+      if (id && filterAfterSelection) setSource('college');
+      if (!id) setSource(previous => previous === 'college' ? 'academic' : previous);
+    });
+  };
   return <div className="page notices-page">
-    <header className="page-header"><h1>公告</h1><div className="header-actions"><IconButton icon={RefreshCw} label="刷新公告" className={notices.pending ? 'notice-refreshing' : ''} disabled={notices.pending} onClick={() => notices.refresh()}/><IconButton icon={SlidersHorizontal} label="选择公告学院" onClick={chooseCollege}/></div></header>
+    <header className="page-header"><h1>公告</h1><div className="header-actions"><IconButton icon={RefreshCw} label="刷新公告" className={notices.pending ? 'notice-refreshing' : ''} disabled={notices.pending} onClick={() => notices.refresh()}/><IconButton icon={SlidersHorizontal} label="选择公告学院" onClick={() => chooseCollege()}/></div></header>
     <div className="search-field"><Search size={18}/><input aria-label="搜索公告" placeholder="搜索校园公告" value={query} onChange={event => setQuery(event.target.value)}/>{query ? <IconButton icon={X} label="清除搜索" onClick={() => setQuery('')}/> : null}</div>
-    <button className="notice-college-choice" onClick={chooseCollege}><span>{notices.collegeId ? collegeName || '已选择学院' : '选择我的学院'}</span><small>{notices.collegeId ? '更换' : '查看学院公告'}</small><ChevronRight size={15}/></button>
-    <div className="source-filters notice-source-filters">{[{ id: 'all', name: '全部' }, { id: 'academic', name: '教务处' }, { id: 'college', name: '学院' }].map(option => <button className={source === option.id ? 'selected' : ''} key={option.id} aria-pressed={source === option.id} onClick={() => { if (option.id === 'college' && !notices.collegeId) chooseCollege(); else setSource(option.id); }}>{option.name}</button>)}</div>
+    <button className="notice-college-choice" onClick={() => chooseCollege()}><span>{notices.collegeId ? collegeName || '已选择学院' : '选择我的学院'}</span><small>{notices.collegeId ? '更换' : '查看学院公告'}</small><ChevronRight size={15}/></button>
+    <div className="source-filters notice-source-filters">{[{ id: 'all', name: '全部' }, { id: 'academic', name: '教务处' }, { id: 'college', name: '学院' }].map(option => <button className={source === option.id ? 'selected' : ''} key={option.id} aria-pressed={source === option.id} onClick={() => { if (option.id === 'college' && !notices.collegeId) chooseCollege(true); else setSource(option.id); }}>{option.name}</button>)}</div>
     <div className="notice-update" aria-live="polite"><span>{notices.snapshot?.updatedAt ? `上次更新 ${updateLabel(notices.snapshot.updatedAt)}` : '尚未更新'}</span>{notices.pending ? <span>正在更新…</span> : null}</div>
     {notices.error ? <p className="notice-load-message" role="status">{notices.error}<button onClick={() => notices.refresh()} disabled={notices.pending}>重试</button></p> : null}
     {notices.snapshot?.sources.filter(item => item.state !== 'ready').map(item => <p className="notice-source-message" role="status" key={item.id}>{item.name}{item.state === 'stale' ? '暂时无法更新，显示已保存公告。' : '暂时无法读取。'}</p>)}
@@ -38,7 +44,7 @@ export function NoticeSourcePicker({ notices, onDone }) {
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const colleges = notices.catalogue.filter(source => source.kind === 'college' && source.name.includes(query.trim()));
-  const select = id => { try { notices.selectCollege(id); onDone(); } catch (failure) { setError(failure.message); } };
+  const select = id => { try { notices.selectCollege(id); onDone(id); } catch (failure) { setError(failure.message); } };
   return <div className="notice-source-picker">
     <p className="paragraph muted">教务处公告默认显示，可再选择一个学院。</p>
     <div className="search-field"><Search size={18}/><input aria-label="搜索学院" placeholder="搜索学院" value={query} onChange={event => setQuery(event.target.value)}/></div>
