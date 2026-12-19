@@ -37,13 +37,14 @@ export default function Notices({ state, patch, open, notices }) {
 
 export function NoticeSourcePicker({ notices, onDone }) {
   const [query, setQuery] = useState('');
-  const [error, setError] = useState('');
+  const [failedSelection, setFailedSelection] = useState(null);
   const colleges = notices.catalogue.filter(source => source.kind === 'college' && source.name.includes(query.trim()));
-  const select = id => { try { notices.selectCollege(id); onDone(); } catch (failure) { setError(failure.message); } };
+  const select = id => { try { notices.selectCollege(id); onDone(); } catch (failure) { setFailedSelection({ id, message: failure.message }); } };
   return <div className="notice-source-picker">
     <p className="paragraph muted">教务处公告默认显示，可再选择一个学院。</p>
     <div className="search-field"><Search size={18}/><input aria-label="搜索学院" placeholder="搜索学院" value={query} onChange={event => setQuery(event.target.value)}/></div>
-    {notices.sourcesError || error ? <p className="notice-load-message" role="alert">{error || notices.sourcesError}<button disabled={notices.sourcesPending} onClick={notices.loadSources}>重试</button></p> : null}
+    {failedSelection ? <p className="notice-load-message" role="alert">{failedSelection.message}<button onClick={() => select(failedSelection.id)}>重试保存</button></p> : null}
+    {notices.sourcesError ? <p className="notice-load-message" role="alert">{notices.sourcesError}<button disabled={notices.sourcesPending} onClick={notices.loadSources}>重试读取学院</button></p> : null}
     <div role="radiogroup" aria-label="公告学院"><button className="setting-row notice-source-option" role="radio" aria-checked={!notices.collegeId} onClick={() => select('')}><span className="row-copy"><strong>仅教务处</strong></span>{!notices.collegeId ? <Check size={18}/> : null}</button>{colleges.map(source => <button className="setting-row notice-source-option" key={source.id} role="radio" aria-checked={notices.collegeId === source.id} disabled={!source.available} onClick={() => select(source.id)}><span className="row-copy"><strong>{source.name}</strong>{!source.available ? <small>暂不可用</small> : null}</span>{notices.collegeId === source.id ? <Check size={18}/> : null}</button>)}</div>
     {!colleges.length ? <p className="notice-picker-empty">{notices.sourcesPending ? '正在读取学院…' : query ? '没有找到该学院' : '学院列表暂不可用'}</p> : null}
   </div>;
