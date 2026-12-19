@@ -26,14 +26,33 @@ var CwnuLearningImport = (() => {
     poll: () => poll,
     start: () => start
   });
+
+  // shared/control-characters.mjs
+  function hasC0(value) {
+    for (let i = 0; i < value.length; i++) {
+      if (value.charCodeAt(i) < 32) return true;
+    }
+    return false;
+  }
+  function replaceC0(value, replacement) {
+    let result = "", start2 = 0;
+    for (let i = 0; i < value.length; i++) {
+      if (value.charCodeAt(i) >= 32) continue;
+      result += value.slice(start2, i) + replacement;
+      start2 = i + 1;
+    }
+    return result + value.slice(start2);
+  }
+
+  // learning/collector.js
   var HOME_HOST = "mooc2-ans.chaoxing.com";
   var LIST_HOST = "mooc1.chaoxing.com";
   var HOME_PATH = "/mooc2-ans/mycourse/stu";
   var LIST_PATH = "/mooc2/work/list";
   var TASK_PATH = "/mooc-ans/mooc2/work/task";
   var PREVIEW_PATH = "/mooc-ans/mooc2/work/preview";
-  var clean = (value) => String(value || "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
-  var id = (value) => typeof value === "string" && value.length > 0 && value.length <= 160 && !/[\u0000-\u0020]/.test(value);
+  var clean = (value) => replaceC0(String(value || ""), " ").replace(/\s+/g, " ").trim();
+  var id = (value) => typeof value === "string" && value.length > 0 && value.length <= 160 && !hasC0(value) && !value.includes(" ");
   function official(value) {
     try {
       const u = new URL(value);

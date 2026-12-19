@@ -226,9 +226,9 @@ test('Vite service replacement preserves its own memory sessions and logout with
 
 test('authentication errors, unsafe response bodies and incorrect login identities never create a session',async()=>{
   for(const handle of [
-    request=>/\/login$/.test(request.url.pathname)?reply(null,0,'密码错误，请重试'):null,
-    request=>/\/login$/.test(request.url.pathname)?reply('not-encrypted-data'):null,
-    request=>/\/login$/.test(request.url.pathname)?reply(encryptXiaoding({access_token:TOKEN,user:{guid:'user-A',phone:'13900139000'}})):null,
+    request=>request.url.pathname.endsWith('/login')?reply(null,0,'密码错误，请重试'):null,
+    request=>request.url.pathname.endsWith('/login')?reply('not-encrypted-data'):null,
+    request=>request.url.pathname.endsWith('/login')?reply(encryptXiaoding({access_token:TOKEN,user:{guid:'user-A',phone:'13900139000'}})):null,
     request=>request.url.pathname.includes('/wallet/outside/')?reply({...wallet(),userGuid:'user-B'}):null,
   ]){
     const service=createXiaodingService({fetchImpl:mockOfficial([],{handle})}); const challenge=await manualMockCaptcha(service);

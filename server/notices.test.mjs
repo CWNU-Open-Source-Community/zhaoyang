@@ -20,6 +20,18 @@ test('observed title/date structures preserve the full title, normalize dates an
   assert.equal(noticeDate('2026-02-30'), null);
 });
 
+test('college selectors pick the configured rows, titles and dates and follow only .htm pages', () => {
+  const source = { ...college, selector: 'li[id^="line_u5_"]', titleSelector: 'p.color', dateSelector: 'a > span' };
+  const html = `<ul>${row()}<li id="line_u5_1"><a href="info/1137/2.htm">
+    <span>2026-11-03</span><p class="color">选课通知</p><p>详情</p></a></li></ul>
+    <a href="other.html">下页</a><a href="list/2.htm?page=2">下页</a>`;
+  const { items, next } = parseNotices(html, source);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, '选课通知');
+  assert.equal(items[0].date, '2026-11-03');
+  assert.equal(next, 'https://jsj.cwnu.edu.cn/list/2.htm?page=2');
+});
+
 test('split month/day and year, and dates outside anchors are supported', () => {
   const split = '<li id="line_1"><p class="time"><span>05-07</span>2026</p><a href="info/1137/1.htm">学院通知</a></li>';
   assert.equal(parseNotices(split, { ...college, dateSelector: 'p.time', dateFormat: 'month-day-year' }).items[0].date, '2026-05-07');

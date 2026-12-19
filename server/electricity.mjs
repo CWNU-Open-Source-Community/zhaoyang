@@ -1,4 +1,5 @@
 import https from 'node:https';
+import { hasC0 } from '../shared/control-characters.mjs';
 import { LocalConfigurationError, requiredLocalSetting } from './local-config.mjs';
 
 const SCHOOL = 'https://mobile.cwnu.edu.cn';
@@ -22,7 +23,7 @@ export class ElectricityError extends Error {
 export function chargeRequest({ path, method = 'GET', query, form, session, clientAuth }) {
   if (READS.get(path) !== method) throw new ElectricityError('该电费接口尚未接入', 400);
   const token = typeof session?.token === 'string' ? session.token.replace(/^bearer\s+/i, '') : '';
-  if (!token || /[\s\x00-\x1f]/.test(token)) throw new ElectricityError('请先登录朝阳码', 401);
+  if (!token || hasC0(token) || /\s/.test(token)) throw new ElectricityError('请先登录朝阳码', 401);
   let authorization;
   try {
     authorization = requiredLocalSetting('ELECTRICITY_CLIENT_AUTH', clientAuth === undefined ? process.env : { ELECTRICITY_CLIENT_AUTH: clientAuth });
@@ -93,7 +94,7 @@ function roomSelection(value, complete = true) {
   for (const key of ROOM_KEYS) {
     const item = value?.[key];
     if (item === undefined || item === null || item === '') { missing = true; continue; }
-    if (missing || !['string', 'number'].includes(typeof item) || String(item).length > 200 || /[\x00-\x1f]/.test(String(item))) {
+    if (missing || !['string', 'number'].includes(typeof item) || String(item).length > 200 || hasC0(String(item))) {
       throw new ElectricityError('请选择有效的校区、楼栋和房间', 400);
     }
     selection[key] = String(item);

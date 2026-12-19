@@ -1,6 +1,7 @@
+import { isNonEmptyText as text } from './control-characters.mjs';
+
 const fail = message => { throw new Error(message); };
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
-const text = (value, max = 300) => typeof value === 'string' && value.trim().length > 0 && value.length <= max && !/[\u0000-\u001f]/.test(value);
 const isoPattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
 const deadlineDate = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 export const learningCourseKey = course => JSON.stringify([course.id, course.classId]);
@@ -68,7 +69,7 @@ export function learningDeadlineInfo(task, now = Date.now()) {
     const relative = left <= 0 ? '已截止' : days ? `剩余 ${days} 天${hours ? ` ${hours} 小时` : ''}` : hours ? `剩余 ${hours} 小时${minutes % 60 ? ` ${minutes % 60} 分钟` : ''}` : `剩余 ${minutes} 分钟`;
     return { label: `${deadlineDate.format(new Date(task.deadline))} 截止`, relative, expired: left <= 0 };
   }
-  if (task.deadlineText) return { label: /截止$/.test(task.deadlineText) ? task.deadlineText : `${task.deadlineText} 截止`, relative: null, expired: false };
+  if (task.deadlineText) return { label: String(task.deadlineText).endsWith('截止') ? task.deadlineText : `${task.deadlineText} 截止`, relative: null, expired: false };
   return { label: task.timeText || '时间未读取', relative: null, expired: false };
 }
 

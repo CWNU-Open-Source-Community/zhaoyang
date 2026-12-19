@@ -163,6 +163,7 @@ test('service list exposes only local entry links and resolves the selected offi
   const list = await (await request('/api/campus/services')).json();
   const electricity = list.items.find(item => item.id === 'electricity');
   assert.equal(electricity.href, '/api/campus/service/electricity');
+  assert(list.items.every(item => !Object.hasOwn(item, 'appId')));
   assert(!JSON.stringify(list).includes('fixture-only-session'));
   const response = await request(electricity.href);
   assert.equal(response.status, 303);
