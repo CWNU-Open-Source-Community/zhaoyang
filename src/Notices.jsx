@@ -11,9 +11,7 @@ const updateLabel = value => value ? new Date(value).toLocaleString('zh-CN', { t
 const EMPTY_ITEMS = [];
 
 export default function Notices({ state, patch, open, notices }) {
-  const [query, setQuery] = useState('');
-  const [source, setSource] = useState('all');
-  const [filter, setFilter] = useState('全部');
+  const { query, setQuery, source, setSource, filter, setFilter } = notices.view;
   const hasResult = notices.snapshot !== null;
   const items = notices.snapshot?.items || EMPTY_ITEMS;
   const selectedCollege = notices.catalogue.find(item => item.id === notices.collegeId && item.kind === 'college');

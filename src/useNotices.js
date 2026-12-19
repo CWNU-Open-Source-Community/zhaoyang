@@ -118,6 +118,10 @@ function readSources() { try { return validateNoticeSources(JSON.parse(localStor
 
 export default function useNotices() {
   const [collegeId, setCollegeId] = useState(readSelection);
+  // A tab change unmounts Notices but should not discard the user's search.
+  const [query, setQuery] = useState('');
+  const [source, setSource] = useState('all');
+  const [filter, setFilter] = useState('全部');
   const [catalogue, setCatalogue] = useState(readSources);
   const [sourcesPending, setSourcesPending] = useState(false);
   const [sourcesError, setSourcesError] = useState('');
@@ -173,7 +177,8 @@ export default function useNotices() {
   const selectCollege = id => {
     if (id && !catalogue.some(source => source.id === id && source.kind === 'college' && source.available)) throw new Error('该学院暂不可用，请选择其他学院。');
     try { localStorage.setItem(SELECTION_KEY, id); } catch { throw new Error('学院选择未能保存在本机，请释放存储空间后重试。'); }
+    if (!id && source === 'college') setSource('academic');
     setCollegeId(id);
   };
-  return { collegeId, catalogue, sourcesPending, sourcesError, loadSources, selectCollege, snapshot: data.collegeId === collegeId ? data.snapshot : null, pending: requestState.collegeId === collegeId && requestState.pending, error: requestState.collegeId === collegeId ? requestState.error : '', refresh };
+  return { view: { query, setQuery, source, setSource, filter, setFilter }, collegeId, catalogue, sourcesPending, sourcesError, loadSources, selectCollege, snapshot: data.collegeId === collegeId ? data.snapshot : null, pending: requestState.collegeId === collegeId && requestState.pending, error: requestState.collegeId === collegeId ? requestState.error : '', refresh };
 }
