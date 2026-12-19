@@ -47,3 +47,5 @@
 .learning-clear { color: var(--red); min-height: 48px; margin: 10px auto; }
 .study-example-label { margin-top: 21px; }
 @media (max-width: 370px) { .learning-toolbar { gap: 4px; } .learning-toolbar .filter-chips button { padding-left: 5px; padding-right: 5px; } .phone .learning-sort select { width: 94px; } }
+
+.learning-sort-heading { margin: 16px 0 4px; font-size: .85rem; font-weight: 600; }

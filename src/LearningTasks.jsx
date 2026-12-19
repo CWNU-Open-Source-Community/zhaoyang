@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { BookOpen, ChevronRight, Clock3, ExternalLink, FileDown, RefreshCw } from 'lucide-react';
-import { learningCourseKey, learningDeadlineInfo, learningSummary, learningTasks } from '../shared/learning.mjs';
+import { learningCourseKey, learningDeadlineGroup, learningDeadlineInfo, learningSummary, learningTasks } from '../shared/learning.mjs';
 import { readLearningFile, readLearningText } from './useLearning.js';
 import './LearningTasks.css';
 import { isNativeApp } from './nativeBridge.js';
@@ -29,6 +29,12 @@ function AppSyncEntry({ onSync }) {
 }
 function OfficialEntry({ onOpen }) { return isNativeApp() ? <button className="secondary-button" onClick={onOpen}>打开学习通<ExternalLink size={16}/></button> : <a className="secondary-button" href="https://i.chaoxing.com/" target="_blank" rel="noopener noreferrer">打开学习通<ExternalLink size={16}/></a>; }
 
+const deadlineHeadings = {
+  dated: '已知截止时间 · 从早到晚',
+  original: '仅有截止原文 · 无法确定先后，按课程列出',
+  unknown: '截止时间未知 · 按课程列出',
+};
+
 export default function LearningTasks({ learning, onImport, onTask }) {
   const [status, setStatus] = useState('未交');
   const [sort, setSort] = useState('deadline');
@@ -41,7 +47,11 @@ export default function LearningTasks({ learning, onImport, onTask }) {
     <div className="learning-source"><strong>学习通作业</strong><button className="text-button" onClick={onImport}>同步作业<RefreshCw size={14}/></button></div>
     <p className="learning-scope">已同步 {summary.courses} 门课程 · 最近读取 {dateTime(snapshot.collectedAt)}</p>
     <div className="learning-toolbar"><div className="filter-chips">{[{ name: '未交', count: summary.pending }, { name: '待批阅', count: summary.reviewing }, { name: '其他', count: summary.other }].map(filter => <button className={status === filter.name ? 'selected' : ''} key={filter.name} aria-pressed={status === filter.name} onClick={() => setStatus(filter.name)}>{filter.name}<small>{filter.count}</small></button>)}</div><label className="learning-sort"><select aria-label="作业排序" value={sort} onChange={event => setSort(event.target.value)}><option value="deadline">按截止时间</option><option value="course">按课程</option></select></label></div>
-    {tasks.length ? <div className="learning-task-list">{tasks.map(task => <button className="learning-task" key={task.key} onClick={() => onTask(task)}><span className="learning-task-copy"><strong>{task.title}</strong><span className="learning-course-name">{task.courseName}</span><Deadline task={task} now={now}/></span><span className="learning-task-end"><small className={status === '未交' ? 'learning-pending' : ''}>{task.statusText}</small><ChevronRight size={16}/></span></button>)}</div> : <div className="empty learning-no-tasks"><BookOpen size={26} strokeWidth={1.4}/><p>{status === '其他' ? '没有其他状态的作业' : `没有${status}作业`}</p></div>}
+    {tasks.length ? <div className="learning-task-list">{tasks.map((task, index) => {
+      const group = learningDeadlineGroup(task);
+      const showHeading = sort === 'deadline' && (!index || group !== learningDeadlineGroup(tasks[index - 1]));
+      return <Fragment key={task.key}>{showHeading && <h3 className="learning-sort-heading">{deadlineHeadings[group]}</h3>}<button className="learning-task" onClick={() => onTask(task)}><span className="learning-task-copy"><strong>{task.title}</strong><span className="learning-course-name">{task.courseName}</span><Deadline task={task} now={now}/></span><span className="learning-task-end"><small className={status === '未交' ? 'learning-pending' : ''}>{task.statusText}</small><ChevronRight size={16}/></span></button></Fragment>;
+    })}</div> : <div className="empty learning-no-tasks"><BookOpen size={26} strokeWidth={1.4}/><p>{status === '其他' ? '没有其他状态的作业' : `没有${status}作业`}</p></div>}
     {summary.incomplete ? <p className="learning-note">{summary.incomplete} 门课程未完整读取，请在应用中重新同步。</p> : null}
     <p className="learning-note">当前显示本机记录，最新作业与时间可在应用中同步。</p>
   </div>;
