@@ -25,6 +25,8 @@ internal object NativeSnapshot {
             "campusPending" to campus.busy,
             "timetable" to timetable.data?.let(::timetable), "timetableLoading" to timetable.loading,
             "timetableMessage" to timetable.message,
+            "timetableClearScope" to obj("accounts" to timetable.terms.distinctBy { it.accountId }.size, "terms" to timetable.terms.size),
+            "learningClearScope" to obj("accounts" to learning.snapshots.size, "courses" to learning.snapshots.sumOf { it.courses.size }),
             "learning" to selectedLearning?.let(::learning), "learningAccountId" to selectedLearning?.accountId,
             "learningCourseCollectedAt" to JSONObject().apply { selectedLearning?.courses?.forEach { put(JSONArray(listOf(it.id, it.classId)).toString(), Instant.ofEpochMilli(it.collectedAt).toString()) } },
             "learningSyncResult" to if (hasScopedResult && report != null) obj(

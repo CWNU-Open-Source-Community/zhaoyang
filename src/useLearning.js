@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { learningCourseKey, mergeLearningImport, validateLearning } from '../shared/learning.mjs';
-import { isNativeApp, nativeAction } from './nativeBridge.js';
+import { clearNativeRecords, isNativeApp, nativeAction } from './nativeBridge.js';
 import useNativeState from './useNativeState.js';
 
 export const LEARNING_STORAGE_KEY = 'cwnu-learning-v1';
@@ -48,9 +48,9 @@ export default function useLearning() {
   // Native returns the validated Room view without credential-bearing task URLs.
   if (native) return {
     syncResult: nativeState.learningSyncResult, syncMessage: nativeState.learningMessage,
-    snapshot: nativeState.learning || null, courseCollectedAt: nativeState.learningCourseCollectedAt || {},
+    clearScope: nativeState.learningClearScope, snapshot: nativeState.learning || null, courseCollectedAt: nativeState.learningCourseCollectedAt || {},
     nativeAccountId: nativeState.learningAccountId || nativeState.learning?.nativeAccountId,
-    importSnapshot: () => nativeAction('openLearningSync'), clear: () => nativeAction('clearLearning'),
+    importSnapshot: () => nativeAction('openLearningSync'), clear: () => clearNativeRecords('clearLearning'),
   };
   return { ...data, importSnapshot: input => save(mergeLearningImport(data, input)), clear: () => save(empty()) };
 }

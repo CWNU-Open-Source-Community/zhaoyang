@@ -1,3 +1,4 @@
+import ClearLocalRecords, { ClearStatus, useClearLocalRecords } from './ClearLocalRecords.jsx';
 import Segments from './Segments.jsx';
 import { lazy, Suspense, useId, useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useDragControls, useIsPresent } from 'motion/react';
@@ -108,13 +109,14 @@ function StudyPage({ state, patch, open, studySection, setStudySection, learning
   </Segments></div>;
 }
 
-function ProfilePage({ state, open, campus, timetable, learning }) {
+function ProfilePage({ state, open, campus, timetable, learning, children }) {
   const real = campus.state === 'connected';
   const student = real ? campus.student : null;
   return <div className="page profile-page">
     <header className="page-header"><h1>我的</h1><IconButton art="settings" label="设置" onClick={() => open('settings')}/></header>
     <div className="profile-identity"><div className="avatar"><CompactCampusIcon name="profile" size={50} active/></div><div><h2>{real ? student?.displayName || '校园卡用户' : '同学'}</h2>{real ? <>{student?.department ? <p>{student.department}</p> : null}{student?.campusName ? <span>{student.campusName}</span> : null}</> : <><p>西华师范大学</p><span>{timetable.snapshot ? '教务课表已导入' : '校园日常，从这里开始'}</span></>}</div></div>
     <SectionHead title="我的账户"/>
+    {children}
     <div className="service-list">{[{name:'教务',art:'academic'},{name:'朝阳码',art:'card'},{name:'学习通',art:'study'}].map(({name,art}) => name === '朝阳码' ? <Row key={name} art={art} title={name} subtitle={real ? `真实账户 · ${campusUpdateLabel(campus.updatedAt)}` : undefined} value={campusStateLabel(campus)} onClick={() => open('campusConnection')}/> : name === '教务' ? <Row key={name} art={art} title={name} subtitle={timetable.snapshot ? `${timetable.snapshot.semester.name} · 本机课表` : undefined} value={timetable.snapshot ? '已导入' : '导入课表'} onClick={() => open('academicAccount')}/> : <Row key={name} art={art} title={name} subtitle={learning.snapshot ? `所选 ${learning.snapshot.courses.length} 门课程 · 本机作业` : undefined} value={learning.snapshot ? '已导入' : '同步作业'} onClick={() => open('learningAccount')}/>)}</div>
     <SectionHead title="校园资料"/>
     <div className="resources-list"><Row art="calendar" title="校历" value="2026–2027" onClick={() => open('calendar')}/><Row art="wiki" title="SCSWiki" value="校园生活指南" onClick={() => open('wiki')}/></div>
@@ -170,6 +172,8 @@ export default function App() {
   const resetLabel = native ? '重置偏好设置' : '重置体验数据';
   const timetable = useTimetable();
   const learning = useLearning();
+  const timetableClear = useClearLocalRecords(timetable.clear);
+  const learningClear = useClearLocalRecords(learning.clear);
   const notices = useNotices();
   const [state, setState] = useState(loadState); const [tab, setTab] = useState('card'); const [sheet, setSheet] = useState(null); const [toast, setToast] = useState(null); const [week,setWeek] = useState(() => timetable.mode === 'imported' && timetable.snapshot ? teachingWeek(timetable.snapshot.semester) : 9); const [view,setView] = useState('周'); const [pickedDate,setPickedDate] = useState(null); const [studySection,setStudySection] = useState('待办'); const scroll = useRef(null);
   useEffect(() => {
@@ -313,7 +317,6 @@ export default function App() {
   }
   if (sheet?.type === 'campus') { title = '华凤校区'; body = <><p className="sheet-intro">西华师范大学</p><div className="info-box"><MapPin size={20}/><span>四川省南充市顺庆区师大路1号</span></div><a className="primary-button" href="https://www.cwnu.edu.cn/" target="_blank" rel="noreferrer">学校官网<ExternalLink size={17}/></a></>; }
   if (sheet?.type === 'learningImport') { title = '同步学习通作业'; body = <LearningImport learning={learning} onImport={snapshot => { learning.importSnapshot(snapshot); setStudySection('待办'); navigate('study'); notify('所选课程作业已导入'); }} onClose={close}/>; }
-  if (sheet?.type === 'learningAccount') { title = '学习通作业'; body = <LearningAccount learning={learning} onImport={() => open('learningImport')} onView={() => { close(); setStudySection('待办'); navigate('study'); }} onClear={async () => { try { await learning.clear(); close(); notify('本机作业已清除'); } catch (error) { notify(error.message, 'error'); } }}/>; }
   if (sheet?.type === 'learningTask') { title = '作业详情'; body = <LearningTaskDetails task={sheet.item} learning={learning} onOpen={() => callNative('openLearningTask', { accountId: learning.nativeAccountId, courseId: sheet.item.courseId, classId: sheet.item.classId, taskId: sheet.item.id })}/>; }
   if (sheet?.type === 'course') {
     const course = sheet.item;
@@ -326,7 +329,32 @@ export default function App() {
   if (sheet?.type === 'hidden') { title = '已隐藏的课程'; const hidden = (realTimetable ? importedCourseList(realTimetable) : [...COURSES, ...(state.imported ? [IMPORT_COURSE] : [])]).filter(course => hiddenCourseIds.includes(course.courseId || course.id)); body = <>{hidden.length ? <>{hidden.map(course => <Row key={course.id} title={course.name} subtitle={course.imported ? course.sessions.length ? `${course.sessions.length} 次安排` : '时间待安排' : `周${WEEKDAYS[course.day]} 第${course.start}–${course.start+course.span-1}节`} value="恢复" onClick={() => { try { changeHidden(hiddenCourseIds.filter(id => id !== (course.courseId || course.id))); } catch (error) { notify(error.message, 'error'); } }}/>)}<button className="primary-button" onClick={() => { try { changeHidden([]); close(); notify('所有课程已恢复'); } catch (error) { notify(error.message, 'error'); } }}>恢复全部</button></> : <Empty icon={EyeOff} title="没有隐藏的课程"/>}</>; }
   if (sheet?.type === 'allCourses' && realTimetable) { title = '全部课程'; body = <AllTimetableCourses snapshot={realTimetable} hidden={timetable.hidden} open={open}/>; }
   if (sheet?.type === 'import') { title = '导入课表'; body = <TimetableImport timetable={timetable} onImport={importTimetable} onExample={() => chooseTimetable('demo')} onShowImported={() => chooseTimetable('imported')} onClose={close}/>; }
-  if (sheet?.type === 'academicAccount') { title = '教务课表'; body = <AcademicAccount timetable={timetable} onImport={() => open('import')} onView={() => chooseTimetable('imported')} onClear={async () => { try { await timetable.clear(); close(); setWeek(9); notify('本机课表已清除'); } catch (error) { notify(error.message, 'error'); } }}/>; }
+  if (sheet?.type === 'academicAccount' || sheet?.type === 'learningAccount') {
+    const school = sheet.type === 'academicAccount';
+    const onClear = () => open(school ? 'clearTimetable' : 'clearLearning');
+    title = school ? '教务课表' : '学习通作业';
+    body = <>
+      <ClearStatus operation={school ? timetableClear : learningClear} onOpen={(school ? timetable : learning).snapshot ? undefined : onClear}/>
+      {school
+        ? <AcademicAccount timetable={timetable} onImport={() => open('import')} onView={() => chooseTimetable('imported')} onClear={onClear}/>
+        : <LearningAccount learning={learning} onImport={() => open('learningImport')} onView={() => { close(); setStudySection('待办'); navigate('study'); }} onClear={onClear}/>}
+    </>;
+  }
+  if (sheet?.type === 'clearLearning' || sheet?.type === 'clearTimetable') {
+    const type = sheet.type;
+    const school = type === 'clearTimetable';
+    title = school ? '清除本机课表？' : '清除本机作业？';
+    const scope = school ? timetable.clearScope : learning.clearScope;
+    const description = school
+      ? `将删除本机全部教务账户、全部学期的课表和隐藏偏好${scope ? `（${scope.accounts} 个账户，${scope.terms} 份学期课表）` : ''}，不清除学习通作业。`
+      : `将删除本机全部学习通账户的全部课程及作业${scope ? `（${scope.accounts} 个账户，${scope.courses} 门课程）` : ''}，不清除教务课表。`;
+    const returnToAccount = () => setSheet(current => current?.type === type ? { type: school ? 'academicAccount' : 'learningAccount' } : current);
+    body = <ClearLocalRecords operation={school ? timetableClear : learningClear} description={description} onCancel={returnToAccount} onDone={() => {
+      if (school) setWeek(9);
+      setSheet(current => current?.type === type ? null : current);
+      notify(school ? '本机课表已清除' : '本机作业已清除');
+    }}/>;
+  }
   if (sheet?.type === 'exam') { title = sheet.item.title; body = <><p className="detail-meta">{sheet.item.type}</p><div className="detail-grid"><span>日期<strong>{sheet.item.date}</strong></span><span>时间<strong>{sheet.item.time}</strong></span><span>地点<strong>{sheet.item.room}</strong></span><span>座位<strong>{sheet.item.seat}</strong></span></div><ToggleRow title="考前提醒" subtitle="提前一天及考前一小时" checked={state.reminders.includes(sheet.item.id)} onChange={checked => patch({ reminders: checked ? [...state.reminders,sheet.item.id] : state.reminders.filter(id => id !== sheet.item.id) })}/><p className="footnote">提醒仅保存于此原型，不发送系统通知。</p></>; }
   if (sheet?.type === 'grade') { title = sheet.item.name; body = <><div className="sheet-balance"><small>{sheet.item.term}</small><strong>{sheet.item.score}<span> 分</span></strong></div><div className="detail-grid"><span>学分<strong>{sheet.item.credits}</strong></span><span>考核方式<strong>考试</strong></span><span>课程类别<strong>必修课</strong></span><span>状态<strong>已通过</strong></span></div></>; }
   if (sheet?.type === 'credit') { title = sheet.item.name; body = <><div className="sheet-balance"><small>已获学分 / 毕业要求</small><strong>{sheet.item.got}<span> / {sheet.item.total}</span></strong></div><div className="progress"><span style={{width:`${sheet.item.got/sheet.item.total*100}%`}}/></div><p className="paragraph muted">还需修读 {sheet.item.total - sheet.item.got} 学分。</p><button className="secondary-button" onClick={() => { close(); setStudySection('成绩'); }}>查看已修课程</button></>; }
@@ -355,7 +383,12 @@ export default function App() {
   const showLive = () => { setCampusMode('live'); scroll.current?.scrollTo({ top: 0 }); };
   const showDemo = () => { setCampusMode('demo'); scroll.current?.scrollTo({ top: 0 }); };
   const cardPage = campusMode === 'demo' ? <DemoCardPage state={state} patch={patch} open={open} onReturn={showLive}/> : <LiveCampusPage campus={campus} pending={campusPending} onAction={runCampusAction} onCodeOpen={() => open('campusCode')} onDemo={showDemo} onService={id => callNative('openCampusService', { id })} onServiceIssue={issue => open('campusServiceHelp', issue)} onBalance={() => open('campusBalance')} onBills={() => open('campusTransactions')} onElectricity={() => open('campusElectricity')} electricity={campusModules.electricity} services={campusModules.services} onRetryServices={campusModules.loadServices} onLife={provider => open('life', provider)} illustration={<CampusDrawing/>}/>;
-  const page = tab === 'card' ? cardPage : tab === 'schedule' ? <SchedulePage state={state} open={open} week={week} setWeek={setWeek} view={view} setView={setView} pickedDate={pickedDate} setPickedDate={setPickedDate} timetable={timetable} onImport={() => open('import')} onExample={() => chooseTimetable('demo')}/> : tab === 'study' ? <StudyPage state={state} patch={patch} open={open} studySection={studySection} setStudySection={setStudySection} learning={learning}/> : tab === 'notices' ? <Notices state={state} patch={patch} open={open} notices={notices}/> : <ProfilePage state={state} open={open} campus={campus} timetable={timetable} learning={learning}/>;
+  const page = tab === 'card' ? cardPage : tab === 'schedule' ? <SchedulePage state={state} open={open} week={week} setWeek={setWeek} view={view} setView={setView} pickedDate={pickedDate} setPickedDate={setPickedDate} timetable={timetable} onImport={() => open('import')} onExample={() => chooseTimetable('demo')}/> : tab === 'study' ? <StudyPage state={state} patch={patch} open={open} studySection={studySection} setStudySection={setStudySection} learning={learning}/> : tab === 'notices' ? <Notices state={state} patch={patch} open={open} notices={notices}/> : <ProfilePage state={state} open={open} campus={campus} timetable={timetable} learning={learning}>
+    {!sheet && <>
+      <ClearStatus operation={timetableClear} label="课表"/>
+      <ClearStatus operation={learningClear} label="作业"/>
+    </>}
+  </ProfilePage>;
   const marker = tab === 'card' && campusMode === 'live' ? `真实校园卡 · ${campusStateLabel(campus)}` : tab === 'schedule' ? realTimetable ? '教务课表 · 已导入本机' : timetable.mode === 'demo' ? '课表示例' : '教务课表 · 待导入' : tab === 'study' ? studySection === '待办' ? learning.snapshot ? '学习通作业 · 已导入所选课程' : '学习通作业 · 待导入' : `学习 · 示例${studySection}` : tab === 'notices' ? '学校公开公告' : tab === 'profile' ? `校园卡 ${campusStateLabel(campus)} · 教务${timetable.snapshot ? '已导入' : '未导入'} · 作业${learning.snapshot ? '已导入' : '未导入'}` : '交互原型 · 示例数据';
   return <div className={`demo-stage${native ? ' native-app' : ''}`}><div className="phone" style={{ '--font-scale': appearance.fontScale, '--line-scale': appearance.lineSpacing === 'spacious' ? 1.16 : 1 }}><div className="app-underlay" inert={sheet ? true : undefined}>{!native ? <div className="prototype-marker"><span/>{marker}</div> : null}<main className="app-scroll" ref={scroll}>{!sheet ? saveWarning : null}{page}</main><nav className="bottom-nav" aria-label="主导航">{NAV.map(({ id, label }) => <button key={id} className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => navigate(id)}><span><CompactCampusIcon name={id} active={tab === id}/></span><small>{label}</small></button>)}</nav></div><AnimatePresence>{sheet?.type === 'demoCode' ? <DemoCodeDisplay key="demoCode" onClose={close}/> : sheet?.type === 'campusCode' ? <LiveCodeDisplay key="campusCode" campus={campus} onClose={close} onSessionCheck={checkCampusSession}/> : sheet ? <Sheet key="sheet" title={title} onClose={close} describedBy={sheet.type === 'campusServiceHelp' ? serviceHelpMessageId : undefined} restoreFocus={restoreCampusServiceFocus}>{saveWarning}{body}</Sheet> : null}</AnimatePresence><AnimatePresence>{toast ? <motion.div className="toast" role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{toast.kind === 'error' ? <CircleAlert size={16}/> : <CheckCircle2 size={16}/>} {toast.message}</motion.div> : null}</AnimatePresence></div></div>;
 }

@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +22,13 @@ internal data class TimetableUiState(
     val changes: String = "",
     val week: Int = 1,
     val message: String = "正在读取本机课表…",
-)
+) {
+    // A bridge request returns its own receipt. Do not replace the last sync
+    // result with a second clear notification in the WebView.
+    fun afterClear(success: Boolean, reportToScreen: Boolean): TimetableUiState =
+        if (success) TimetableUiState(loading = false, message = if (reportToScreen) "已清除本机保存的全部账户课表。" else "")
+        else copy(loading = false, message = if (reportToScreen) "本机课表清理失败，请重试。" else message)
+}
 
 internal class TimetableViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = TimetableRepository(application)
@@ -104,18 +112,23 @@ internal class TimetableViewModel(application: Application) : AndroidViewModel(a
         }
     }
 
-    fun clear() {
-        if (mutableState.value.loading) return
+    fun clear(reportToScreen: Boolean = true): Deferred<Boolean>? {
+        if (mutableState.value.loading) return null
         operation?.cancel()
         val current = ++generation
         mutableState.value = mutableState.value.copy(loading = true)
-        operation = viewModelScope.launch {
+        return viewModelScope.async {
             try {
                 withContext(Dispatchers.IO) { repository.clear() }
-                if (current == generation) mutableState.value = TimetableUiState(loading = false, message = "已清除本机保存的全部账户课表。")
+                if (current != generation) return@async false
+                mutableState.value = mutableState.value.afterClear(success = true, reportToScreen = reportToScreen)
+                true
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { if (current == generation) mutableState.value = mutableState.value.copy(loading = false, message = "本机课表清理失败，请重试。") }
-        }
+            catch (_: Exception) {
+                if (current == generation) mutableState.value = mutableState.value.afterClear(success = false, reportToScreen = reportToScreen)
+                false
+            }
+        }.also { operation = it }
     }
     override fun onCleared() { operation?.cancel(); repository.close(); super.onCleared() }
 }
