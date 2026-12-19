@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, EyeOff, FileDown, RefreshCw } from 'lucide-react';
 import { activeCourses, COURSES, IMPORT_COURSE, TIMES, WEEKDAYS, weekDate } from './data';
-import { arrangeCourseBlocks, dateInChina, formatDate, importedCourseList, importedWeekCourses, teachingWeek, timetableSummary, weekDates } from './timetableView.js';
+import { arrangeCourseBlocks, dateInChina, formatDate, importedCourseList, importedWeekCourses, weekPosition, timetableSummary, weekDates } from './timetableView.js';
 import { readTimetableFile } from './useTimetable.js';
 import './timetable.css';
 import { isNativeApp } from './nativeBridge.js';
@@ -60,7 +60,7 @@ export default function SchedulePage({ state, open, week, setWeek, view, setView
   const imported = timetable.mode === 'imported' && timetable.snapshot;
   const demo = timetable.mode === 'demo';
   const today = dateInChina();
-  const currentWeek = imported ? teachingWeek(imported.semester, today) : 9;
+  const { week: currentWeek, label: currentLabel } = imported ? weekPosition(imported.semester, today) : { week: 9, label: '本周' };
   const maxWeek = imported ? imported.semester.weekCount : 20;
   const dates = imported ? weekDates(imported.semester, week) : WEEKDAYS.map((_, index) => { const date = weekDate(week, index); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; });
   const dateLabels = dates.map(date => WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7]);
@@ -70,7 +70,6 @@ export default function SchedulePage({ state, open, week, setWeek, view, setView
   const units = imported ? imported.units : TIMES.map((startTime, index) => ({ index: index + 1, startTime }));
   const dayCourses = courses.filter(course => course.day === day).sort((a, b) => a.start - b.start);
   const hiddenCount = imported ? imported.courses.filter(course => hidden.includes(course.id)).length : [...COURSES, ...(state.imported ? [IMPORT_COURSE] : [])].filter(course => hidden.includes(course.id)).length;
-  const currentLabel = imported && today < imported.semester.startDate ? '开学周' : imported && today > imported.semester.endDate ? '末周' : '本周';
   return <div className="page schedule-page"><header className="page-header"><h1>课表</h1><div className="header-actions"><IconButton icon={EyeOff} label="已隐藏的课程" onClick={() => open('hidden')}/><IconButton icon={FileDown} label="导入课表" onClick={onImport}/></div></header>
     {!imported && !demo ? <Empty title="还没有课表"><button className="primary-button" onClick={onImport}>{isNativeApp() ? '登录并同步课表' : '导入课表文件'}</button>{!isNativeApp() ? <button className="text-button" onClick={onExample}>查看示例课表<ChevronRight size={14}/></button> : null}</Empty> : <>
       <div className="schedule-controls"><div className="week-picker"><IconButton icon={ChevronLeft} label="上一周" disabled={week <= 1} onClick={() => setWeek(week - 1)}/><button onClick={() => open('weeks')} className="week-title">第 {week} 周<ChevronDown size={14}/></button><IconButton icon={ChevronRight} label="下一周" disabled={week >= maxWeek} onClick={() => setWeek(week + 1)}/></div><button className={`current-week ${week === currentWeek ? 'is-current' : ''}`} onClick={() => setWeek(currentWeek)}>{week === currentWeek ? currentLabel : `回到${currentLabel}`}</button></div>
