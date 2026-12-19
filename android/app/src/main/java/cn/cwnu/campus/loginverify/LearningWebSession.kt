@@ -48,6 +48,7 @@ internal class LearningWebSession(
     private var courseIndex = -1
     private val reads = mutableListOf<LearningRead>()
     private val failures = mutableListOf<String>()
+    private val failedScopes = mutableListOf<LearningIdentity>()
     private val currentTarget get() = targets.getOrNull(courseIndex)
     private var pendingData: JSONObject? = null
     private var metadataIndices = emptyList<Int>()
@@ -287,7 +288,7 @@ internal class LearningWebSession(
         if (courseIndex >= targets.size) {
             delivered = true; courseDeadline = 0
             CookieManager.getInstance().flush()
-            onComplete(LearningBatch(reads.toList(), failures.toList(), targets.size)); return
+            onComplete(LearningBatch(reads.toList(), failures.toList(), targets.size, failedScopes.toList())); return
         }
         courseTimeRemaining = 90_000; courseDeadline = SystemClock.elapsedRealtime() + courseTimeRemaining
         if (isForeground) handler.postDelayed(courseTimeout, courseTimeRemaining)
@@ -300,6 +301,7 @@ internal class LearningWebSession(
     }
     private fun failCourse() {
         if (currentTarget == null) { stopPolling(); onStatus("课程目录读取失败，可点击重试。原有本机数据保留。"); return }
+        failedScopes.add(currentTarget!!.identity)
         failures.add(courseContext?.name?.ifBlank { null } ?: "课程 ${currentTarget!!.identity.courseId}")
         nextCourse()
     }
