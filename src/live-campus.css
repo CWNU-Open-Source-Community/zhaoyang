@@ -44,3 +44,14 @@
 .campus-bill-pagination > button { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 0 8px; font-size: 12px; color: #963e4c; }
 .campus-bill-pagination > span { color: #9b7c8b; font-size: 11px; }
 @media (max-width: 370px) { .phone .live-campus-accounts > a { padding: 0 16px; } }
+
+/* Give the identity and full-width action separate rows. A short identity keeps
+   the original card height; the spacer yields before a longer identity wraps. */
+.card-page.live-campus-page .student-card {
+  display: grid; grid-template-rows: auto auto minmax(8px, 1fr) auto;
+  height: auto; min-height: 218px; padding-inline: 0;
+}
+.live-campus-page .card-school, .live-campus-page .card-person { margin-inline: 22px; min-width: 0; }
+.live-campus-page .card-person { overflow-wrap: anywhere; }
+.live-campus-page .code-button { grid-row: 4; position: relative; }
+.live-campus-page .campus-drawing { pointer-events: none; }
