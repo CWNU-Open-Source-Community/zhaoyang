@@ -18,6 +18,7 @@ import { formatDate, importedCourseList, teachingWeek, weekPosition } from './ti
 import useLearning from './useLearning.js';
 import LearningTasks, { LearningAccount, LearningImport, LearningTaskDetails } from './LearningTasks.jsx';
 import { bookmarkDetails, bookmarkIds } from './noticeBookmarks.js';
+import { usePreferenceSave } from './usePreferenceSave.js';
 import useNotices from './useNotices.js';
 import Notices, { NoticeDetails, NoticeSourcePicker } from './Notices.jsx';
 import './appearance.css';
@@ -66,7 +67,7 @@ function Sheet({ title, children, onClose, describedBy, restoreFocus }) {
   return <motion.div className="modal-layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0.1 : 0.18 }}><div className="scrim" onClick={onClose}/><motion.section ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-describedby={describedBy} inert={showing ? undefined : true} initial={reduced ? { opacity: 0 } : { y: '100%' }} animate={reduced ? { opacity: 1 } : { y: 0 }} exit={reduced ? { opacity: 0 } : { y: '100%' }} transition={{ type: 'spring', stiffness: 390, damping: 38 }} drag="y" dragListener={false} dragControls={drag} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, info) => { if (info.offset.y > 110 || info.velocity.y > 650) onClose(); }}><div className="sheet-handle" onPointerDown={event => drag.start(event)}><span/></div><header className="sheet-heading"><h2 id="sheet-title">{title}</h2><IconButton icon={X} label="关闭" onClick={onClose}/></header><div className="sheet-body">{children}</div></motion.section></motion.div>;
 }
 
-function DemoRoomSettings({ initial, onSave }) {
+function DemoRoomSettings({ initial, failure, onSave }) {
   const [room, setRoom] = useState(initial.room);
   const [threshold, setThreshold] = useState(initial.threshold);
   const [lowBalance, setLowBalance] = useState(initial.lowBalance);
@@ -79,7 +80,8 @@ function DemoRoomSettings({ initial, onSave }) {
     <label className="field-label">提醒阈值<select value={threshold} onChange={event => setThreshold(Number(event.target.value))}>
       {[10, 20, 30].map(limit => <option key={limit} value={limit}>低于 ¥{limit.toFixed(2)}</option>)}
     </select></label>
-    <button className="primary-button" onClick={() => onSave({room, threshold, lowBalance})}>保存设置</button>
+    {failure ? <p role="alert" className="preference-save-warning">{failure}，寝室与提醒设置尚未保存。</p> : null}
+    <button className="primary-button" onClick={() => onSave({room, threshold, lowBalance})}>{failure ? '重试保存' : '保存设置'}</button>
   </>;
 }
 
@@ -118,6 +120,17 @@ function ProfilePage({ state, open, campus, timetable, learning }) {
     <div className="resources-list"><Row art="calendar" title="校历" value="2026–2027" onClick={() => open('calendar')}/><Row art="wiki" title="SCSWiki" value="校园生活指南" onClick={() => open('wiki')}/></div>
     <div className="profile-settings"><Row art="appearance" title="个性化" onClick={() => open('appearance')}/><Row art="reminders" title="提醒设置" onClick={() => open('reminders')}/><Row art="privacy" title="隐私与数据" onClick={() => open('privacy')}/><Row art="about" title={isNativeApp() ? '关于朝阳' : '关于此原型'} onClick={() => open('about')}/></div>
     <div className="profile-wordmark">朝阳<span>西华师大校园</span></div>
+  </div>;
+}
+
+function PreferenceSaveWarning({ failure, retry }) {
+  // The exiting sheet stays mounted for its animation. Only announce the alert
+  // on the active surface, so keyboard and assistive users get one retry.
+  const present = useIsPresent();
+  if (!present) return null;
+  return <div role="alert" className="preference-save-warning">
+    <span>{failure}。本次更改仅在当前页面生效，重新打开后会丢失。</span>
+    <button className="text-button" onClick={retry}>重试保存</button>
   </div>;
 }
 
@@ -260,7 +273,17 @@ export default function App() {
     document.addEventListener('click', openExternal);
     return () => document.removeEventListener('click', openExternal);
   }, [native]);
-  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }, [state]);
+  const preferenceSave = usePreferenceSave(STORAGE_KEY, state);
+  const saveWarning = preferenceSave.failure && sheet?.type !== 'reset' && sheet?.type !== 'room' ? <PreferenceSaveWarning {...preferenceSave}/> : null;
+  const commitPreferences = next => {
+    const failure = preferenceSave.save(next);
+    if (failure) {
+      setSheet({ ...sheet, failure });
+      return false;
+    }
+    setState(next);
+    return true;
+  };
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 2400); return () => clearTimeout(id); }, [toast]);
   let title = '', body = null;
   if (sheet?.type === 'life') { title = '洗衣 / 热水'; body = <Suspense fallback={<p className="life-note" role="status">正在打开生活服务…</p>}><LifeServices initialProvider={sheet.item} onMessage={notify}/></Suspense>; }
@@ -281,7 +304,13 @@ export default function App() {
   }
   if (sheet?.type === 'service') { title = sheet.item; body = <><div className="handoff-symbol"><ArrowUpRight size={32} strokeWidth={1.5}/></div><p className="sheet-intro">在朝阳码中办理</p><p className="muted paragraph">前往微信「西华师范大学朝阳码」，选择{sheet.item}。此原型尚未连接小程序。</p><button className="primary-button" onClick={close}>完成预览</button></>; }
   if (sheet?.type === 'transactions' || sheet?.type === 'balance') { title = '校园卡明细'; body = <><div className="sheet-balance"><small>当前余额</small><strong>¥128.60</strong></div><div className="list-date">今天 · 11月2日</div>{[['一食堂','早餐 · 08:12','−6.50'],['校园超市','日用 · 08:35','−12.80']].map(([name,date,amount]) => <div className="transaction" key={name}><span><strong>{name}</strong><small>{date}</small></span><b>{amount}</b></div>)}<div className="list-date">昨天 · 11月1日</div><div className="transaction"><span><strong>校园卡充值</strong><small>示例入账 · 18:20</small></span><b className="positive">+100.00</b></div><p className="footnote">示例账单，无真实资金变动。</p></>; }
-  if (sheet?.type === 'room') { title = '寝室电费'; body = <DemoRoomSettings initial={state} onSave={values => { patch(values); close(); notify('寝室与提醒设置已保存'); }}/>; }
+  if (sheet?.type === 'room') {
+    title = '寝室电费';
+    body = <DemoRoomSettings initial={state} failure={sheet.failure} onSave={values => {
+      if (!commitPreferences({ ...state, ...values })) return;
+      close(); notify('寝室与提醒设置已保存');
+    }}/>;
+  }
   if (sheet?.type === 'campus') { title = '华凤校区'; body = <><p className="sheet-intro">西华师范大学</p><div className="info-box"><MapPin size={20}/><span>四川省南充市顺庆区师大路1号</span></div><a className="primary-button" href="https://www.cwnu.edu.cn/" target="_blank" rel="noreferrer">学校官网<ExternalLink size={17}/></a></>; }
   if (sheet?.type === 'learningImport') { title = '同步学习通作业'; body = <LearningImport learning={learning} onImport={snapshot => { learning.importSnapshot(snapshot); setStudySection('待办'); navigate('study'); notify('所选课程作业已导入'); }} onClose={close}/>; }
   if (sheet?.type === 'learningAccount') { title = '学习通作业'; body = <LearningAccount learning={learning} onImport={() => open('learningImport')} onView={() => { close(); setStudySection('待办'); navigate('study'); }} onClear={async () => { try { await learning.clear(); close(); notify('本机作业已清除'); } catch (error) { notify(error.message, 'error'); } }}/>; }
@@ -305,16 +334,28 @@ export default function App() {
   if (sheet?.type === 'noticeSources' || sheet?.type === 'subscriptions') { title = '公告来源'; body = <NoticeSourcePicker notices={notices} filterAfterSelection={sheet.item?.filterAfterSelection} onDone={close}/>; }
   if (sheet?.type === 'calendar') { title = '校历'; body = <CalendarContent/>; }
   if (sheet?.type === 'wiki') { title = '校园生活指南'; body = <><p className="sheet-intro">SCSWiki</p><p className="muted paragraph">从校园生活经验，到学习与办事信息。</p><a className="primary-button" href="https://scswiki.com/" target="_blank" rel="noreferrer">打开 SCSWiki<ExternalLink size={16}/></a><h3 className="inline-heading">官方信息</h3><a className="setting-row" href="https://www.cwnu.edu.cn/" target="_blank" rel="noreferrer"><span className="row-icon"><Landmark size={20}/></span><span className="row-copy"><strong>学校官网</strong></span><ExternalLink size={16}/></a><a className="setting-row" href="https://nic.cwnu.edu.cn/info/1003/1472.htm" target="_blank" rel="noreferrer"><span className="row-icon"><Link2 size={20}/></span><span className="row-copy"><strong>校园门户使用说明</strong></span><ExternalLink size={16}/></a></>; }
-  if (sheet?.type === 'reminders') { title = '提醒设置'; body = <><ToggleRow title="示例考试提醒" subtitle="按示例考试中设定的提醒保存" checked={state.taskReminder} onChange={value => patch({ taskReminder: value })}/><ToggleRow title="公告提醒" checked={state.noticeReminder} onChange={value => patch({ noticeReminder: value })}/><ToggleRow title="寝室电费提醒" subtitle={`低于 ¥${Number(state.threshold).toFixed(2)}`} checked={state.lowBalance} onChange={value => patch({ lowBalance: value })}/><p className="footnote">设置仅保存在此浏览器，不发送系统通知。</p><button className="primary-button" onClick={() => { close(); notify('提醒设置已保存'); }}>完成</button></>; }
+  if (sheet?.type === 'reminders') { title = '提醒设置'; body = <><ToggleRow title="示例考试提醒" subtitle="按示例考试中设定的提醒保存" checked={state.taskReminder} onChange={value => patch({ taskReminder: value })}/><ToggleRow title="公告提醒" checked={state.noticeReminder} onChange={value => patch({ noticeReminder: value })}/><ToggleRow title="寝室电费提醒" subtitle={`低于 ¥${Number(state.threshold).toFixed(2)}`} checked={state.lowBalance} onChange={value => patch({ lowBalance: value })}/><p className="footnote">设置仅保存在此浏览器，不发送系统通知。</p><button className="primary-button" onClick={() => { if (!preferenceSave.retry()) return; close(); notify('提醒设置已保存'); }}>完成</button></>; }
   if (sheet?.type === 'privacy') { title = '隐私与数据'; body = <><div className="privacy-points"><div><strong>设置保存在本机</strong><p>收藏、提醒和个性化设置保存在{native ? '此应用' : '此浏览器'}。</p></div><div><strong>教务课表</strong><p>课程和排课日期保存在本机，可在「我的 → 教务」更新或清除。</p></div><div><strong>学习通作业</strong><p>所选课程的作业记录保存在本机，可在「我的 → 学习通」更新或清除。考试、成绩和学分仍为示例。</p></div><div><strong>校园卡连接</strong><p>{native ? '在学校页面完成登录，会话由此应用保管。断开连接可清除校园卡会话。' : '登录在学校页面完成；会话由本机服务保存，真实身份与余额不写入浏览器存储。'}</p></div><div><strong>外部网站</strong><p>{native ? '校园卡、学习通及公告原文在应用内打开。' : '学校登录、朝阳码及资料链接将在新窗口中打开。'}</p></div></div><button className="secondary-button" onClick={() => open('reset')}><RotateCcw size={17}/>{resetLabel}</button></>; }
   if (sheet?.type === 'appearance') { title = '个性化'; body = <AppearanceContent appearance={appearance} onChange={value => patch({ appearance: value })} onDone={close}/>; }
   if (sheet?.type === 'settings') { title = '设置'; body = <><Row art="appearance" title="个性化" onClick={() => open('appearance')}/><Row art="reminders" title="提醒设置" onClick={() => open('reminders')}/><Row art="privacy" title="隐私与数据" onClick={() => open('privacy')}/><Row art="about" title={native ? '关于朝阳' : '关于此原型'} onClick={() => open('about')}/><button className="secondary-button" onClick={() => open('reset')}><RotateCcw size={17}/>{resetLabel}</button></>; }
-  if (sheet?.type === 'reset') { title = resetLabel; body = <><p className="paragraph">字号、行距和提醒恢复默认，清除公告收藏，已读标记、示例课表与示例任务设置恢复初始状态。</p><p className="paragraph">保留已选择的公告学院、导入的教务课表和作业；不会断开校园卡或其他账户。</p><button className="danger-button" onClick={() => { setState({...DEFAULT_STATE}); setWeek(weekMarker.week); setView('周'); close(); notify(native ? '偏好设置已重置' : '体验数据已重置'); }}>恢复初始状态</button><button className="secondary-button" onClick={close}>保留当前数据</button></>; }
+  if (sheet?.type === 'reset') {
+    title = resetLabel;
+    body = <>
+      <p className="paragraph">字号、行距和提醒恢复默认，清除公告收藏，已读标记、示例课表与示例任务设置恢复初始状态。</p>
+      <p className="paragraph">保留已选择的公告学院、导入的教务课表和作业；不会断开校园卡或其他账户。</p>
+      {sheet.failure ? <p role="alert" className="preference-save-warning">{sheet.failure}，未重置。原有数据已保留。</p> : null}
+      <button className="danger-button" onClick={() => {
+        if (!commitPreferences({ ...DEFAULT_STATE })) return;
+        setWeek(weekMarker.week); setView('周'); close(); notify(native ? '偏好设置已重置' : '体验数据已重置');
+      }}>{sheet.failure ? '重试保存' : '恢复初始状态'}</button>
+      <button className="secondary-button" onClick={close}>保留当前数据</button>
+    </>;
+  }
   if (sheet?.type === 'about') { title = native ? '关于朝阳' : '关于此原型'; body = <><div className="about-wordmark">朝阳</div><span className="about-version">{native ? '西华师大校园 0.7' : '校园交互原型 1.0'}</span><p className="paragraph">为西华师范大学学生设计的校园日常入口。</p><p className="footnote">{native ? '校园卡、教务课表和学习通作业在登录后同步。公告来自学校公开网站。考试、成绩和学分为示例。' : '校园卡连接后展示真实账户数据；课表支持导入本人数据；示例课表、成绩和考试为虚构数据。公开公告可通过原文核对。学习通支持导入所选课程的真实作业。'}</p></>; }
   const showLive = () => { setCampusMode('live'); scroll.current?.scrollTo({ top: 0 }); };
   const showDemo = () => { setCampusMode('demo'); scroll.current?.scrollTo({ top: 0 }); };
   const cardPage = campusMode === 'demo' ? <DemoCardPage state={state} patch={patch} open={open} onReturn={showLive}/> : <LiveCampusPage campus={campus} pending={campusPending} onAction={runCampusAction} onCodeOpen={() => open('campusCode')} onDemo={showDemo} onService={id => callNative('openCampusService', { id })} onServiceIssue={issue => open('campusServiceHelp', issue)} onBalance={() => open('campusBalance')} onBills={() => open('campusTransactions')} onElectricity={() => open('campusElectricity')} electricity={campusModules.electricity} services={campusModules.services} onRetryServices={campusModules.loadServices} onLife={provider => open('life', provider)} illustration={<CampusDrawing/>}/>;
   const page = tab === 'card' ? cardPage : tab === 'schedule' ? <SchedulePage state={state} open={open} week={week} setWeek={setWeek} view={view} setView={setView} pickedDate={pickedDate} setPickedDate={setPickedDate} timetable={timetable} onImport={() => open('import')} onExample={() => chooseTimetable('demo')}/> : tab === 'study' ? <StudyPage state={state} patch={patch} open={open} studySection={studySection} setStudySection={setStudySection} learning={learning}/> : tab === 'notices' ? <Notices state={state} patch={patch} open={open} notices={notices}/> : <ProfilePage state={state} open={open} campus={campus} timetable={timetable} learning={learning}/>;
   const marker = tab === 'card' && campusMode === 'live' ? `真实校园卡 · ${campusStateLabel(campus)}` : tab === 'schedule' ? realTimetable ? '教务课表 · 已导入本机' : timetable.mode === 'demo' ? '课表示例' : '教务课表 · 待导入' : tab === 'study' ? studySection === '待办' ? learning.snapshot ? '学习通作业 · 已导入所选课程' : '学习通作业 · 待导入' : `学习 · 示例${studySection}` : tab === 'notices' ? '学校公开公告' : tab === 'profile' ? `校园卡 ${campusStateLabel(campus)} · 教务${timetable.snapshot ? '已导入' : '未导入'} · 作业${learning.snapshot ? '已导入' : '未导入'}` : '交互原型 · 示例数据';
-  return <div className={`demo-stage${native ? ' native-app' : ''}`}><div className="phone" style={{ '--font-scale': appearance.fontScale, '--line-scale': appearance.lineSpacing === 'spacious' ? 1.16 : 1 }}><div className="app-underlay" inert={sheet ? true : undefined}>{!native ? <div className="prototype-marker"><span/>{marker}</div> : null}<main className="app-scroll" ref={scroll}>{page}</main><nav className="bottom-nav" aria-label="主导航">{NAV.map(({ id, label }) => <button key={id} className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => navigate(id)}><span><CompactCampusIcon name={id} active={tab === id}/></span><small>{label}</small></button>)}</nav></div><AnimatePresence>{sheet?.type === 'demoCode' ? <DemoCodeDisplay key="demoCode" onClose={close}/> : sheet?.type === 'campusCode' ? <LiveCodeDisplay key="campusCode" campus={campus} onClose={close} onSessionCheck={checkCampusSession}/> : sheet ? <Sheet key="sheet" title={title} onClose={close} describedBy={sheet.type === 'campusServiceHelp' ? serviceHelpMessageId : undefined} restoreFocus={restoreCampusServiceFocus}>{body}</Sheet> : null}</AnimatePresence><AnimatePresence>{toast ? <motion.div className="toast" role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{toast.kind === 'error' ? <CircleAlert size={16}/> : <CheckCircle2 size={16}/>} {toast.message}</motion.div> : null}</AnimatePresence></div></div>;
+  return <div className={`demo-stage${native ? ' native-app' : ''}`}><div className="phone" style={{ '--font-scale': appearance.fontScale, '--line-scale': appearance.lineSpacing === 'spacious' ? 1.16 : 1 }}><div className="app-underlay" inert={sheet ? true : undefined}>{!native ? <div className="prototype-marker"><span/>{marker}</div> : null}<main className="app-scroll" ref={scroll}>{!sheet ? saveWarning : null}{page}</main><nav className="bottom-nav" aria-label="主导航">{NAV.map(({ id, label }) => <button key={id} className={tab === id ? 'active' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => navigate(id)}><span><CompactCampusIcon name={id} active={tab === id}/></span><small>{label}</small></button>)}</nav></div><AnimatePresence>{sheet?.type === 'demoCode' ? <DemoCodeDisplay key="demoCode" onClose={close}/> : sheet?.type === 'campusCode' ? <LiveCodeDisplay key="campusCode" campus={campus} onClose={close} onSessionCheck={checkCampusSession}/> : sheet ? <Sheet key="sheet" title={title} onClose={close} describedBy={sheet.type === 'campusServiceHelp' ? serviceHelpMessageId : undefined} restoreFocus={restoreCampusServiceFocus}>{saveWarning}{body}</Sheet> : null}</AnimatePresence><AnimatePresence>{toast ? <motion.div className="toast" role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{toast.kind === 'error' ? <CircleAlert size={16}/> : <CheckCircle2 size={16}/>} {toast.message}</motion.div> : null}</AnimatePresence></div></div>;
 }
