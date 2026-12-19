@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, EyeOff, FileDown, RefreshCw } from 'lucide-react';
 import { activeCourses, COURSES, IMPORT_COURSE, TIMES, WEEKDAYS, weekDate } from './data';
-import { arrangeCourseBlocks, dateInChina, formatDate, importedCourseList, importedWeekCourses, teachingWeek, timetableSummary, weekDates } from './timetableView.js';
+import { arrangeCourseBlocks, dateInChina, formatDate, importedCourseList, importedWeekCourses, teachingWeek, timetableSummary, selectWeekDay, weekDates } from './timetableView.js';
 import { readTimetableFile } from './useTimetable.js';
 import './timetable.css';
 import { isNativeApp } from './nativeBridge.js';
@@ -56,13 +56,15 @@ export function AllTimetableCourses({ snapshot, hidden, open }) {
   return <div className="all-timetable-courses">{courses.map(course => <button className="setting-row" key={course.id} onClick={() => open('course', course)}><span className="row-copy"><strong>{course.name}</strong><small>{course.credits === null ? '' : `${course.credits} 学分 · `}{course.sessions.length ? `${course.sessions.length} 次安排` : '上课时间待安排'}{course.published ? '' : ' · 未发布'}</small></span>{hidden.includes(course.id) ? <EyeOff size={16}/> : <ChevronRight size={17}/>}</button>)}</div>;
 }
 
-export default function SchedulePage({ state, open, week, setWeek, view, setView, day, setDay, timetable, onImport, onExample }) {
+export default function SchedulePage({ state, open, week, setWeek, view, setView, pickedDate, setPickedDate, timetable, onImport, onExample }) {
   const imported = timetable.mode === 'imported' && timetable.snapshot;
   const demo = timetable.mode === 'demo';
   const today = dateInChina();
   const currentWeek = imported ? teachingWeek(imported.semester, today) : 9;
   const maxWeek = imported ? imported.semester.weekCount : 20;
   const dates = imported ? weekDates(imported.semester, week) : WEEKDAYS.map((_, index) => { const date = weekDate(week, index); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; });
+  const scope = imported ? JSON.stringify([imported.accountKey, imported.semester.id]) : 'demo';
+  const day = selectWeekDay(dates, pickedDate?.scope === scope ? pickedDate.date : null, today);
   const dateLabels = dates.map(date => WEEKDAYS[(new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7]);
   const hidden = imported ? timetable.hidden : state.hidden;
   const courses = imported ? importedWeekCourses(imported, week, hidden) : demo ? activeCourses(week, hidden, state.imported) : [];
@@ -75,7 +77,7 @@ export default function SchedulePage({ state, open, week, setWeek, view, setView
     {!imported && !demo ? <Empty title="还没有课表"><button className="primary-button" onClick={onImport}>{isNativeApp() ? '登录并同步课表' : '导入课表文件'}</button>{!isNativeApp() ? <button className="text-button" onClick={onExample}>查看示例课表<ChevronRight size={14}/></button> : null}</Empty> : <>
       <div className="schedule-controls"><div className="week-picker"><IconButton icon={ChevronLeft} label="上一周" disabled={week <= 1} onClick={() => setWeek(week - 1)}/><button onClick={() => open('weeks')} className="week-title">第 {week} 周<ChevronDown size={14}/></button><IconButton icon={ChevronRight} label="下一周" disabled={week >= maxWeek} onClick={() => setWeek(week + 1)}/></div><button className={`current-week ${week === currentWeek ? 'is-current' : ''}`} onClick={() => setWeek(currentWeek)}>{week === currentWeek ? currentLabel : `回到${currentLabel}`}</button></div>
       <div className="schedule-subhead"><span>{Number(dates[0].slice(0, 4))}年{Number(dates[0].slice(5, 7))}月</span><div className="segments view-segments" role="tablist">{['周', '日'].map(option => <button role="tab" aria-selected={view === option} className={view === option ? 'selected' : ''} key={option} onClick={() => setView(option)}>{option}</button>)}</div></div>
-      <div className="week-grid"><div className="period-corner">节</div>{dateLabels.map((label, index) => <button className={`day-header ${dates[index] === today ? 'today' : ''} ${view === '日' && day === index ? 'picked' : ''}`} key={label} onClick={() => { setDay(index); setView('日'); }} aria-label={`查看${formatDate(dates[index])}课程`}><span>{label}</span><strong>{Number(dates[index].slice(8))}</strong></button>)}</div>
+      <div className="week-grid"><div className="period-corner">节</div>{dateLabels.map((label, index) => <button className={`day-header ${dates[index] === today ? 'today' : ''} ${view === '日' && day === index ? 'picked' : ''}`} key={label} onClick={() => { setPickedDate({ scope, date: dates[index] }); setView('日'); }} aria-label={`查看${formatDate(dates[index])}课程`}><span>{label}</span><strong>{Number(dates[index].slice(8))}</strong></button>)}</div>
       {view === '周' ? <div className="timetable" style={{ '--unit-count': units.length }}><div className="timetable-lines" aria-hidden="true">{units.map(unit => <div key={unit.index}><strong>{unit.index}</strong><span>{unit.startTime}</span></div>)}</div><div className="timetable-courses">{blocks.map(course => <button key={course.id} onClick={() => open('course', course)} className={`course-block ${course.color}`} style={{ gridColumn: course.day + 1, gridRow: `${course.start} / span ${course.span}`, '--course-lane': course.lane, '--course-lanes': course.lanes }} aria-label={`${course.name}，周${dateLabels[course.day]}，第${course.startUnit || course.start}至${course.endUnit || course.start + course.span - 1}节，${course.room}`}><strong>{course.name}</strong><span>{course.shortRoom}</span></button>)}</div></div> : <div className="day-courses"><div className="day-label">{formatDate(dates[day])} · 周{dateLabels[day]}</div>{dayCourses.length ? dayCourses.map(course => <button className={`day-course ${course.color}`} key={course.id} onClick={() => open('course', course)}><div><strong>{course.startTime || units[course.start - 1]?.startTime}</strong><small>第{course.startUnit || course.start}–{course.endUnit || course.start + course.span - 1}节</small></div><span><strong>{course.name}</strong><small>{course.room}</small></span><ChevronRight size={17}/></button>) : <Empty title="这一天没有课程"><button className="text-button" onClick={() => setView('周')}>查看整周</button></Empty>}</div>}
       <div className="schedule-footer"><span>{imported ? imported.semester.name : '2026–2027 秋季学期'}</span><span>{imported ? '已导入 · 本机课表' : '示例课表'}</span></div>
       {hiddenCount ? <button className="hidden-hint" onClick={() => open('hidden')}><EyeOff size={14}/>{hiddenCount} 门课程已隐藏<ChevronRight size={14}/></button> : null}
