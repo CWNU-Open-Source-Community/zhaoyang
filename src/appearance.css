@@ -58,3 +58,6 @@
 .phone .primary-button, .phone .secondary-button { font-size: calc(14px * var(--font-scale, 1)); }
 
 @media (prefers-reduced-motion: reduce) { .appearance-choice:active > span { transform: none; } }
+
+.preference-save-warning { display: flex; align-items: center; gap: 8px; padding: 8px 16px; color: var(--ink); background: var(--mauve); font-size: 13px; line-height: 1.6; }
+.preference-save-warning button { flex-shrink: 0; color: var(--red); }
