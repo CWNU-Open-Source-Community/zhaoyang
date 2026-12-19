@@ -119,7 +119,7 @@ function ProfilePage({ state, open, campus, timetable, learning, children }) {
     {children}
     <div className="service-list">{[{name:'教务',art:'academic'},{name:'朝阳码',art:'card'},{name:'学习通',art:'study'}].map(({name,art}) => name === '朝阳码' ? <Row key={name} art={art} title={name} subtitle={real ? `真实账户 · ${campusUpdateLabel(campus.updatedAt)}` : undefined} value={campusStateLabel(campus)} onClick={() => open('campusConnection')}/> : name === '教务' ? <Row key={name} art={art} title={name} subtitle={timetable.snapshot ? `${timetable.snapshot.semester.name} · 本机课表` : undefined} value={timetable.snapshot ? '已导入' : '导入课表'} onClick={() => open('academicAccount')}/> : <Row key={name} art={art} title={name} subtitle={learning.snapshot ? `所选 ${learning.snapshot.courses.length} 门课程 · 本机作业` : undefined} value={learning.snapshot ? '已导入' : '同步作业'} onClick={() => open('learningAccount')}/>)}</div>
     <SectionHead title="校园资料"/>
-    <div className="resources-list"><Row art="calendar" title="校历" value="2026–2027" onClick={() => open('calendar')}/><Row art="wiki" title="SCSWiki" value="校园生活指南" onClick={() => open('wiki')}/></div>
+    <div className="resources-list"><Row art="calendar" title="校历" onClick={() => open('calendar')}/><Row art="wiki" title="SCSWiki" value="校园生活指南" onClick={() => open('wiki')}/></div>
     <div className="profile-settings"><Row art="appearance" title="个性化" onClick={() => open('appearance')}/><Row art="reminders" title="提醒设置" onClick={() => open('reminders')}/><Row art="privacy" title="隐私与数据" onClick={() => open('privacy')}/><Row art="about" title={isNativeApp() ? '关于朝阳' : '关于此原型'} onClick={() => open('about')}/></div>
     <div className="profile-wordmark">朝阳<span>西华师大校园</span></div>
   </div>;
@@ -162,9 +162,50 @@ function AppearanceContent({ appearance, onChange, onDone }) {
 }
 
 function CalendarContent() {
-  const [month,setMonth] = useState(10); const [view,setView] = useState('月历');
-  const year = 2026 + Math.floor(month/12); const mo = ((month%12)+12)%12; const days = new Date(year,mo+1,0).getDate(); const offset = (new Date(year,mo,1).getDay()+6)%7;
-  return <><Segments label="校历内容" options={['月历','学期']} selected={view} onChange={setView}>{view === '月历' ? <><div className="month-heading"><IconButton icon={ChevronLeft} label="上个月" onClick={() => setMonth(month-1)}/><strong>{year}年{mo+1}月</strong><IconButton icon={ChevronRight} label="下个月" onClick={() => setMonth(month+1)}/></div><div className="month-grid">{WEEKDAYS.map(day => <span className="month-week" key={day}>{day}</span>)}{Array.from({length:offset},(_,i) => <span key={`blank${i}`}/>)}{Array.from({length:days},(_,i) => <span key={i} className={year === 2026 && mo === 10 && i === 1 ? 'today-date' : ''}>{i+1}</span>)}</div><div className="calendar-current"><span className="status-dot"/><span>11月2日 · 第9教学周</span></div></> : <div className="semester-list"><div><strong>秋季学期</strong><span>2026年9月–2027年1月</span></div><div><strong>教学周</strong><span>第1–16周（示例）</span></div><div><strong>复习与考试</strong><span>第17–20周（示例）</span></div></div>}</Segments><p className="footnote">教学周为体验安排，实际安排以官方校历为准。</p><a className="secondary-button" href="https://jwc.cwnu.edu.cn/info/1159/73034.htm" target="_blank" rel="noreferrer">查看官方校历<ExternalLink size={16}/></a></>;
+  const [today, setToday] = useState(() => new Date());
+  const [firstDay, setFirstDay] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [view, setView] = useState('月历');
+
+  useEffect(() => {
+    const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const timer = setTimeout(() => setToday(new Date()), midnight.getTime() - Date.now());
+    return () => clearTimeout(timer);
+  }, [today]);
+
+  const year = firstDay.getFullYear();
+  const month = firstDay.getMonth();
+  const days = new Date(year, month + 1, 0).getDate();
+  const offset = (firstDay.getDay() + 6) % 7;
+  const currentDay = year === today.getFullYear() && month === today.getMonth() ? today.getDate() : null;
+  const moveMonth = delta => setFirstDay(new Date(year, month + delta, 1));
+
+  return <>
+    <Segments label="校历内容" options={['月历','学期']} selected={view} onChange={setView}>
+      {view === '月历' ? <>
+        <div className="month-heading">
+          <IconButton icon={ChevronLeft} label="上个月" onClick={() => moveMonth(-1)}/>
+          <strong aria-live="polite">{year}年{month + 1}月</strong>
+          <IconButton icon={ChevronRight} label="下个月" onClick={() => moveMonth(1)}/>
+        </div>
+        <div className="month-grid">
+          {WEEKDAYS.map(day => <span className="month-week" key={day}>{day}</span>)}
+          {Array.from({ length: offset }, (_, i) => <span key={`blank${i}`}/>)}
+          {Array.from({ length: days }, (_, i) => {
+            const day = i + 1;
+            const isToday = day === currentDay;
+            return <span key={day} className={isToday ? 'today-date' : undefined} aria-current={isToday ? 'date' : undefined}>{day}</span>;
+          })}
+        </div>
+        <div className="calendar-current"><span className="status-dot"/><span>今天 · {today.getFullYear()}年{today.getMonth() + 1}月{today.getDate()}日</span></div>
+      </> : <div className="semester-list">
+        <div><strong>秋季学期（示例）</strong><span>2026年9月–2027年1月</span></div>
+        <div><strong>教学周</strong><span>第1–16周（示例）</span></div>
+        <div><strong>复习与考试</strong><span>第17–20周（示例）</span></div>
+      </div>}
+    </Segments>
+    <p className="footnote">学期安排仅为示例，实际安排以官方校历为准。</p>
+    <a className="secondary-button" href="https://jwc.cwnu.edu.cn/info/1159/73034.htm" target="_blank" rel="noreferrer">查看官方校历<ExternalLink size={16}/></a>
+  </>;
 }
 
 export default function App() {
