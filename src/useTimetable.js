@@ -62,6 +62,7 @@ export default function useTimetable() {
   if (native) {
     const scope = nativeSnapshot ? JSON.stringify([nativeSnapshot.accountKey, nativeSnapshot.semester.id]) : '';
     return {
+      syncMessage: nativeState.timetableMessage, syncLoading: nativeState.timetableLoading,
       clearScope: nativeState.timetableClearScope, snapshot: nativeSnapshot, mode: nativeSnapshot ? 'imported' : 'empty', hidden: nativeHidden.scope === scope ? nativeHidden.ids : [],
       importSnapshot: () => nativeAction('openTimetableImport'), setMode: () => {},
       setHidden: ids => {

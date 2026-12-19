@@ -47,6 +47,7 @@ export default function useLearning() {
   }, []);
   // Native returns the validated Room view without credential-bearing task URLs.
   if (native) return {
+    syncResult: nativeState.learningSyncResult, syncMessage: nativeState.learningMessage,
     clearScope: nativeState.learningClearScope, snapshot: nativeState.learning || null, courseCollectedAt: nativeState.learningCourseCollectedAt || {},
     nativeAccountId: nativeState.learningAccountId || nativeState.learning?.nativeAccountId,
     importSnapshot: () => nativeAction('openLearningSync'), clear: () => clearNativeRecords('clearLearning'),

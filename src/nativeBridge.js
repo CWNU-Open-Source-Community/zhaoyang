@@ -71,7 +71,13 @@ export async function nativeAction(method, params = {}) {
 }
 
 export async function clearNativeRecords(method, afterCommit) {
-  const unknown = () => Object.assign(new Error('未收到本机清除结果。仅刷新并核对记录，不会再次发送清除。'), { reconcile: refreshNativeState });
+  async function reconcile() {
+    const snapshot = await refreshNativeState();
+    const key = method === 'clearTimetable' ? 'timetable' : 'learning';
+    if (snapshot?.[key + 'Loading']) throw new Error('本机仍在处理，请稍后再刷新核对。');
+    if (snapshot?.[key] === undefined) throw new Error('未能读取本机记录，请稍后再刷新核对。');
+  }
+  const unknown = () => Object.assign(new Error('未收到本机清除结果。仅刷新并核对记录，不会再次发送清除。'), { reconcile });
   let result;
   try { result = await nativeRequest(method); }
   catch (error) { if (error.hostRejected) throw error; throw unknown(); }

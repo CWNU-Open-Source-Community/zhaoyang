@@ -49,6 +49,7 @@
 .phone .task-content > strong { font-size: calc(15px * var(--font-scale, 1)); line-height: calc(1.7 * var(--line-scale, 1)); }
 .phone .notice-row h2 { font-size: calc(16px * var(--font-scale, 1)); line-height: calc(1.8 * var(--line-scale, 1)); }
 .phone .row-copy strong { font-size: calc(14px * var(--font-scale, 1)); line-height: calc(1.5 * var(--line-scale, 1)); }
+.phone .privacy-points p { font-size: calc(12px * var(--font-scale, 1)); line-height: calc(1.8 * var(--line-scale, 1)); }
 .phone .paragraph { font-size: calc(13px * var(--font-scale, 1)); line-height: calc(1.9 * var(--line-scale, 1)); }
 .phone .notice-detail-body { font-size: calc(14px * var(--font-scale, 1)); line-height: calc(2 * var(--line-scale, 1)); }
 .phone .sheet-intro { font-size: calc(16px * var(--font-scale, 1)); line-height: calc(1.8 * var(--line-scale, 1)); }
@@ -58,3 +59,6 @@
 .phone .primary-button, .phone .secondary-button { font-size: calc(14px * var(--font-scale, 1)); }
 
 @media (prefers-reduced-motion: reduce) { .appearance-choice:active > span { transform: none; } }
+
+.preference-save-warning { display: flex; align-items: center; gap: 8px; padding: 8px 16px; color: var(--ink); background: var(--mauve); font-size: 13px; line-height: 1.6; }
+.preference-save-warning button { flex-shrink: 0; color: var(--red); }

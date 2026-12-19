@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ChevronRight, ExternalLink, Landmark, LogOut, RefreshCw, ScanLine, Wallet, Zap } from 'lucide-react';
 import CampusServiceIcon from './CampusServiceIcons.jsx';
@@ -9,9 +10,10 @@ export const CAMPUS_SERVICES = [{title:'充值',art:'wallet'},{title:'扫一扫'
 
 // Keep the existing physical card and object icons; connection state replaces
 // example identity and amounts, with one deliberate example-mode entry.
-export default function LiveCampusPage({ campus, pending, onAction, onCodeOpen, onDemo, onService, onServiceError, onBalance, onBills, onElectricity, electricity, services, onRetryServices, onLife, illustration }) {
+export default function LiveCampusPage({ campus, pending, onAction, onCodeOpen, onDemo, onService, onServiceIssue, onBalance, onBills, onElectricity, electricity, services, onRetryServices, onLife, illustration }) {
   const native = isNativeApp();
   const reduced = useReducedMotion();
+  const serviceErrorId = useId();
   const connected = campus.state === 'connected';
   const student = connected ? campus.student : null;
   const balance = connected ? formatCampusBalance(campus.card?.balanceFen) : null;
@@ -49,10 +51,20 @@ export default function LiveCampusPage({ campus, pending, onAction, onCodeOpen, 
     <div className="campus-services">{CAMPUS_SERVICES.map(({title,art}) => {
       const service = connected ? services.items.find(item => item.id === art) : null;
       const content = <><span><CampusServiceIcon name={art}/></span><strong>{service?.title || title}</strong></>;
-      if (native) return <button key={art} onClick={() => art === 'scan' ? onService(art) : !connected ? onServiceError('请先连接校园卡') : art === 'bill' ? onBills() : onService(art)}>{content}</button>;
-      return connected && art !== 'bill' && service?.href ? <a key={art} href={service.href} target="_blank" rel="noopener noreferrer">{content}</a> : <button key={art} disabled={connected && art !== 'bill' && services.state === 'loading'} onClick={() => !connected ? onServiceError('请先连接校园卡') : art === 'bill' ? onBills() : onServiceError(service?.message || services.message || '该服务暂时不可用')}>{content}</button>;
+      const needsConnection = () => onServiceIssue({ title, kind: 'connect', message: '请先连接校园卡，再选择此服务。' });
+      if (native) return <button key={art} onClick={() => art === 'scan' ? onService(art) : !connected ? needsConnection() : art === 'bill' ? onBills() : onService(art)}>{content}</button>;
+      if (!connected) return <button key={art} data-campus-service={art} onClick={needsConnection}>{content}</button>;
+      if (art === 'bill') return <button key={art} onClick={onBills}>{content}</button>;
+      if (service?.href) return <a key={art} data-campus-service={art} href={service.href} target="_blank" rel="noopener noreferrer">{content}</a>;
+      return <button key={art} data-campus-service={art} aria-disabled={services.state === 'loading' || undefined} onClick={() => {
+        if (services.state === 'loading') return;
+        onServiceIssue({
+          id: art, title, kind: art === 'scan' ? 'unsupported' : 'retry',
+          message: art === 'scan' ? '网页版不支持校园扫码，请在微信朝阳码中使用。' : service?.message || services.message || '该服务暂时不可用，请重新读取服务入口。',
+        });
+      }}>{content}</button>;
     })}</div>
-    {connected && services.state === 'error' ? <div className="campus-services-error"><span role="alert">{services.message || '服务入口读取失败'}</span><button onClick={onRetryServices}>重试</button></div> : null}
+    {connected && services.state === 'error' ? <div className="campus-services-error"><span id={serviceErrorId} role="alert">{services.message || '服务入口读取失败'}</span><button aria-describedby={serviceErrorId} onClick={onRetryServices}>重试</button></div> : null}
     <section className="life-campus-section" aria-label="生活服务"><div className="section-head"><h2>生活服务</h2></div><div className="life-campus-entry"><button onClick={() => onLife('haile')}><CampusServiceIcon name="laundry"/><span><strong>洗衣</strong><small>海乐生活</small></span></button><button onClick={() => onLife('xiaoding')}><CampusServiceIcon name="water"/><span><strong>热水</strong><small>校钉</small></span></button></div></section>
     {connected ? <button className="campus-disconnect" disabled={Boolean(pending)} onClick={() => onAction('disconnect')}><LogOut size={14}/>断开校园卡连接</button> : null}
   </div>;
