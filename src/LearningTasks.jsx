@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ChevronRight, Clock3, ExternalLink, FileDown, RefreshCw } from 'lucide-react';
 import { learningCourseKey, learningDeadlineInfo, learningSummary, learningTasks } from '../shared/learning.mjs';
 import { readLearningFile, readLearningText } from './useLearning.js';
+import AndroidInstallLink from './AndroidInstallLink.jsx';
 import './LearningTasks.css';
 import { isNativeApp } from './nativeBridge.js';
 
@@ -25,7 +26,7 @@ function Deadline({ task, now }) {
 function AppSyncEntry({ onSync }) {
   if (isNativeApp()) return <div className="learning-app-entry"><button className="primary-button" onClick={onSync}>同步学习通作业<RefreshCw size={16}/></button></div>;
   const android = /Android/i.test(navigator.userAgent);
-  return <div className="learning-app-entry">{android ? <><a className="primary-button" href="cwnu://learning/sync">一键同步作业<RefreshCw size={16}/></a><p className="learning-note">登录后自动同步课程作业。</p><a className="text-button" href="/downloads/cwnu-campus.apk" download>安装 Android 应用</a></> : <><p className="paragraph muted">请在 Android 应用中登录并同步</p><a className="primary-button" href="/downloads/cwnu-campus.apk" download>下载 Android 应用<FileDown size={16}/></a></>}</div>;
+  return <div className="learning-app-entry">{android ? <><a className="primary-button" href="cwnu://learning/sync">一键同步作业<RefreshCw size={16}/></a><p className="learning-note">登录后自动同步课程作业。</p><AndroidInstallLink className="text-button"/></> : <><p className="paragraph muted">请在 Android 应用中登录并同步</p><AndroidInstallLink className="primary-button"/></>}</div>;
 }
 function OfficialEntry({ onOpen }) { return isNativeApp() ? <button className="secondary-button" onClick={onOpen}>打开学习通<ExternalLink size={16}/></button> : <a className="secondary-button" href="https://i.chaoxing.com/" target="_blank" rel="noopener noreferrer">打开学习通<ExternalLink size={16}/></a>; }
 
