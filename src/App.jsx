@@ -51,6 +51,23 @@ function Sheet({ title, children, onClose }) {
   return <motion.div className="modal-layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0.1 : 0.18 }}><div className="scrim" onClick={onClose}/><motion.section ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" initial={reduced ? { opacity: 0 } : { y: '100%' }} animate={reduced ? { opacity: 1 } : { y: 0 }} exit={reduced ? { opacity: 0 } : { y: '100%' }} transition={{ type: 'spring', stiffness: 390, damping: 38 }} drag="y" dragListener={false} dragControls={drag} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, info) => { if (info.offset.y > 110 || info.velocity.y > 650) onClose(); }}><div className="sheet-handle" onPointerDown={event => drag.start(event)}><span/></div><header className="sheet-heading"><h2 id="sheet-title">{title}</h2><IconButton icon={X} label="关闭" onClick={onClose}/></header><div className="sheet-body">{children}</div></motion.section></motion.div>;
 }
 
+function DemoRoomSettings({ initial, onSave }) {
+  const [room, setRoom] = useState(initial.room);
+  const [threshold, setThreshold] = useState(initial.threshold);
+  const [lowBalance, setLowBalance] = useState(initial.lowBalance);
+  return <>
+    <div className="sheet-balance"><small>{room} · 示例余额</small><strong>¥{DEMO_ROOM_FEES[room].toFixed(2)}</strong></div>
+    <label className="field-label">选择寝室<select value={room} onChange={event => setRoom(event.target.value)}>
+      {Object.keys(DEMO_ROOM_FEES).map(name => <option key={name}>{name}</option>)}
+    </select></label>
+    <ToggleRow title="低余额提醒" checked={lowBalance} onChange={setLowBalance}/>
+    <label className="field-label">提醒阈值<select value={threshold} onChange={event => setThreshold(Number(event.target.value))}>
+      {[10, 20, 30].map(limit => <option key={limit} value={limit}>低于 ¥{limit.toFixed(2)}</option>)}
+    </select></label>
+    <button className="primary-button" onClick={() => onSave({room, threshold, lowBalance})}>保存设置</button>
+  </>;
+}
+
 function DemoCardPage({ state, patch, open, onReturn }) {
   const [feeYuan, feeCents] = DEMO_ROOM_FEES[state.room].toFixed(2).split('.');
   const reduced = useReducedMotion();
@@ -186,7 +203,7 @@ export default function App() {
   if (sheet?.type === 'campusElectricity') { title = '寝室电费'; body = <LiveElectricity connected={campus.state === 'connected'} electricity={campusModules.electricity} services={campusModules.services} onRetry={campusModules.loadElectricity} onRetryServices={campusModules.loadServices}/>; }
   if (sheet?.type === 'service') { title = sheet.item; body = <><div className="handoff-symbol"><ArrowUpRight size={32} strokeWidth={1.5}/></div><p className="sheet-intro">在朝阳码中办理</p><p className="muted paragraph">前往微信「西华师范大学朝阳码」，选择{sheet.item}。此原型尚未连接小程序。</p><button className="primary-button" onClick={close}>完成预览</button></>; }
   if (sheet?.type === 'transactions' || sheet?.type === 'balance') { title = '校园卡明细'; body = <><div className="sheet-balance"><small>当前余额</small><strong>¥128.60</strong></div><div className="list-date">今天 · 11月2日</div>{[['一食堂','早餐 · 08:12','−6.50'],['校园超市','日用 · 08:35','−12.80']].map(([name,date,amount]) => <div className="transaction" key={name}><span><strong>{name}</strong><small>{date}</small></span><b>{amount}</b></div>)}<div className="list-date">昨天 · 11月1日</div><div className="transaction"><span><strong>校园卡充值</strong><small>示例入账 · 18:20</small></span><b className="positive">+100.00</b></div><p className="footnote">示例账单，无真实资金变动。</p></>; }
-  if (sheet?.type === 'room') { title = '寝室电费'; body = <><div className="sheet-balance"><small>{state.room} · 示例余额</small><strong>¥{DEMO_ROOM_FEES[state.room].toFixed(2)}</strong></div><label className="field-label">选择寝室<select value={state.room} onChange={event => patch({ room: event.target.value })}><option>华凤 5舍 306</option><option>华凤 5舍 308</option><option>华凤 8舍 402</option></select></label><ToggleRow title="低余额提醒" checked={state.lowBalance} onChange={value => patch({ lowBalance: value })}/><label className="field-label">提醒阈值<select value={state.threshold} onChange={event => patch({ threshold: Number(event.target.value) })}><option value="10">低于 ¥10.00</option><option value="20">低于 ¥20.00</option><option value="30">低于 ¥30.00</option></select></label><button className="primary-button" onClick={() => { close(); notify('寝室与提醒设置已保存'); }}>保存设置</button></>; }
+  if (sheet?.type === 'room') { title = '寝室电费'; body = <DemoRoomSettings initial={state} onSave={values => { patch(values); close(); notify('寝室与提醒设置已保存'); }}/>; }
   if (sheet?.type === 'campus') { title = '华凤校区'; body = <><p className="sheet-intro">西华师范大学</p><div className="info-box"><MapPin size={20}/><span>四川省南充市顺庆区师大路1号</span></div><a className="primary-button" href="https://www.cwnu.edu.cn/" target="_blank" rel="noreferrer">学校官网<ExternalLink size={17}/></a></>; }
   if (sheet?.type === 'learningImport') { title = '同步学习通作业'; body = <LearningImport learning={learning} onImport={snapshot => { learning.importSnapshot(snapshot); setStudySection('待办'); navigate('study'); notify('所选课程作业已导入'); }} onClose={close}/>; }
   if (sheet?.type === 'learningAccount') { title = '学习通作业'; body = <LearningAccount learning={learning} onImport={() => open('learningImport')} onView={() => { close(); setStudySection('待办'); navigate('study'); }} onClear={async () => { try { await learning.clear(); close(); notify('本机作业已清除'); } catch (error) { notify(error.message); } }}/>; }
