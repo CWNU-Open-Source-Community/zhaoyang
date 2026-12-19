@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isNonEmptyText as text } from '../shared/control-characters.mjs';
 import { isNativeApp, nativeRequest } from './nativeBridge.js';
 
 const API = (import.meta.env?.VITE_NOTICES_API || 'http://127.0.0.1:5180/api/notices').replace(/\/$/, '');
 const SELECTION_KEY = 'cwnu-notices-college-v1';
 const SOURCES_KEY = 'cwnu-notices-sources-v1';
 const cacheKey = collegeId => `cwnu-notices-cache-v1:${encodeURIComponent(collegeId || 'academic')}`;
-const text = (value, max = 300) => typeof value === 'string' && value.trim().length > 0 && value.length <= max && !/[\u0000-\u001f]/.test(value);
 const fail = () => { throw new Error('公告服务返回的数据无效，请稍后重试。'); };
 const dateOrder = (a, b) => (b.date || '').localeCompare(a.date || '');
 const stamp = value => {

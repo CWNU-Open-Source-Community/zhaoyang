@@ -28,24 +28,43 @@ var CwnuAcademicImport = (() => {
     start: () => start
   });
 
+  // shared/control-characters.mjs
+  function hasC0(value) {
+    for (let i = 0; i < value.length; i++) {
+      if (value.charCodeAt(i) < 32) return true;
+    }
+    return false;
+  }
+  function replaceC0(value, replacement) {
+    let result2 = "", start2 = 0;
+    for (let i = 0; i < value.length; i++) {
+      if (value.charCodeAt(i) >= 32) continue;
+      result2 += value.slice(start2, i) + replacement;
+      start2 = i + 1;
+    }
+    return result2 + value.slice(start2);
+  }
+  function isNonEmptyText(value, max = 300) {
+    return typeof value === "string" && value.trim().length > 0 && value.length <= max && !hasC0(value);
+  }
+
   // shared/timetable.mjs
   var MAX_SESSIONS = 12e3;
   var fail = (message) => {
     throw new Error(message);
   };
   var object = (v) => v && typeof v === "object" && !Array.isArray(v);
-  var text = (v, max = 300) => typeof v === "string" && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v);
-  var ident = (v) => text(v, 160);
+  var ident = (v) => isNonEmptyText(v, 160);
   var integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   var dayValue = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + "T00:00:00Z")) && (/* @__PURE__ */ new Date(v + "T00:00:00Z")).toISOString().slice(0, 10) === v;
   var clock = (v) => typeof v === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
-  var names = (v) => Array.isArray(v) && v.length <= 40 && v.every((n) => text(n, 160));
+  var names = (v) => Array.isArray(v) && v.length <= 40 && v.every((n) => isNonEmptyText(n, 160));
   function validateTimetable(input) {
     var _a, _b;
     if (!object(input) || input.schemaVersion !== 1 || input.source !== "cwnu-jwxt") fail("\u8BF7\u9009\u62E9\u672C\u5E94\u7528\u5BFC\u51FA\u7684\u897F\u534E\u5E08\u5927\u8BFE\u8868\u6587\u4EF6\u3002");
     const { semester, courses, sessions, units } = input;
     if (!ident(input.accountKey) || !Number.isSafeInteger(input.importedAt) || input.importedAt <= 0) fail("\u8BFE\u8868\u7F3A\u5C11\u8D26\u6237\u6216\u540C\u6B65\u65F6\u95F4\u3002");
-    if (!object(semester) || !ident(semester.id) || !text(semester.name, 100) || !dayValue(semester.startDate) || !dayValue(semester.endDate) || semester.endDate < semester.startDate || !integer(semester.weekCount, 1, 60)) fail("\u8BFE\u8868\u5B66\u671F\u4FE1\u606F\u4E0D\u5B8C\u6574\u3002");
+    if (!object(semester) || !ident(semester.id) || !isNonEmptyText(semester.name, 100) || !dayValue(semester.startDate) || !dayValue(semester.endDate) || semester.endDate < semester.startDate || !integer(semester.weekCount, 1, 60)) fail("\u8BFE\u8868\u5B66\u671F\u4FE1\u606F\u4E0D\u5B8C\u6574\u3002");
     if (!integer(input.currentWeek, 1, semester.weekCount)) fail("\u8BFE\u8868\u5468\u6B21\u65E0\u6548\u3002");
     if (!Array.isArray(courses) || courses.length > 500 || !Array.isArray(sessions) || sessions.length > MAX_SESSIONS || !Array.isArray(units) || !units.length || units.length > 30) fail("\u8BFE\u8868\u5185\u5BB9\u4E0D\u5B8C\u6574\u6216\u8D85\u51FA\u652F\u6301\u8303\u56F4\u3002");
     const unitMap = /* @__PURE__ */ new Map();
@@ -55,12 +74,12 @@ var CwnuAcademicImport = (() => {
     }
     const courseIds = /* @__PURE__ */ new Set();
     for (const c of courses) {
-      if (!object(c) || !ident(c.id) || courseIds.has(c.id) || !text(c.name) || typeof c.code !== "string" || c.code.length > 100 || !names(c.teachers) || !text(c.state, 60) || typeof c.published !== "boolean" || !(c.credits === null || Number.isFinite(c.credits) && c.credits >= 0 && c.credits <= 100)) fail("\u8BFE\u7A0B\u4FE1\u606F\u65E0\u6548\u6216\u91CD\u590D\u3002");
+      if (!object(c) || !ident(c.id) || courseIds.has(c.id) || !isNonEmptyText(c.name) || typeof c.code !== "string" || c.code.length > 100 || !names(c.teachers) || !isNonEmptyText(c.state, 60) || typeof c.published !== "boolean" || !(c.credits === null || Number.isFinite(c.credits) && c.credits >= 0 && c.credits <= 100)) fail("\u8BFE\u7A0B\u4FE1\u606F\u65E0\u6548\u6216\u91CD\u590D\u3002");
       courseIds.add(c.id);
     }
     const sessionIds = /* @__PURE__ */ new Set();
     for (const s of sessions) {
-      if (!object(s) || !ident(s.id) || sessionIds.has(s.id) || !courseIds.has(s.courseId) || typeof s.groupId !== "string" || s.groupId.length > 100 || !dayValue(s.date) || s.date < semester.startDate || s.date > semester.endDate || !integer(s.week, 1, semester.weekCount) || !integer(s.weekday, 1, 7) || !integer(s.startUnit, 1, units.length) || !integer(s.endUnit, s.startUnit, units.length) || !clock(s.startTime) || !clock(s.endTime) || s.startTime !== ((_a = unitMap.get(s.startUnit)) == null ? void 0 : _a.startTime) || s.endTime !== ((_b = unitMap.get(s.endUnit)) == null ? void 0 : _b.endTime) || !(s.room === null || text(s.room, 500)) || !names(s.teachers) || !text(s.kind, 100)) fail("\u6392\u8BFE\u65E5\u671F\u3001\u8282\u6B21\u6216\u8BFE\u7A0B\u5173\u8054\u65E0\u6548\uFF0C\u539F\u8BFE\u8868\u672A\u88AB\u8986\u76D6\u3002");
+      if (!object(s) || !ident(s.id) || sessionIds.has(s.id) || !courseIds.has(s.courseId) || typeof s.groupId !== "string" || s.groupId.length > 100 || !dayValue(s.date) || s.date < semester.startDate || s.date > semester.endDate || !integer(s.week, 1, semester.weekCount) || !integer(s.weekday, 1, 7) || !integer(s.startUnit, 1, units.length) || !integer(s.endUnit, s.startUnit, units.length) || !clock(s.startTime) || !clock(s.endTime) || s.startTime !== ((_a = unitMap.get(s.startUnit)) == null ? void 0 : _a.startTime) || s.endTime !== ((_b = unitMap.get(s.endUnit)) == null ? void 0 : _b.endTime) || !(s.room === null || isNonEmptyText(s.room, 500)) || !names(s.teachers) || !isNonEmptyText(s.kind, 100)) fail("\u6392\u8BFE\u65E5\u671F\u3001\u8282\u6B21\u6216\u8BFE\u7A0B\u5173\u8054\u65E0\u6548\uFF0C\u539F\u8BFE\u8868\u672A\u88AB\u8986\u76D6\u3002");
       sessionIds.add(s.id);
     }
     return {
@@ -79,7 +98,7 @@ var CwnuAcademicImport = (() => {
     if (!Number.isInteger(n) || n < 0 || n > 2359 || n % 100 >= 60) fail("\u5B66\u6821\u8FD4\u56DE\u4E86\u65E0\u6CD5\u8BC6\u522B\u7684\u4E0A\u8BFE\u65F6\u95F4\u3002");
     return `${String(Math.floor(n / 100)).padStart(2, "0")}:${String(n % 100).padStart(2, "0")}`;
   }
-  var clean = (v) => typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim() : "";
+  var clean = (v) => typeof v === "string" ? replaceC0(v, " ").trim() : "";
   var teacherNames = (list) => [...new Set((list || []).map((t) => {
     var _a, _b, _c, _d;
     return clean(((_a = t.person) == null ? void 0 : _a.nameZh) || ((_b = t.person) == null ? void 0 : _b.name) || ((_c = t.teacher) == null ? void 0 : _c.nameZh) || ((_d = t.teacher) == null ? void 0 : _d.name) || t.personName);

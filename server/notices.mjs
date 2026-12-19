@@ -104,7 +104,7 @@ export function parseNotices(html, source, address = source.url) {
   $('a[href]').each((_, node) => {
     if (next || !/^(?:下一页|下页|下一頁|next)$/i.test(clean($(node).text()))) return;
     const target = schoolUrl($(node).attr('href'), address);
-    if (target && target.hostname === new URL(source.url).hostname && /\.htm$/.test(target.pathname) && !/\/info\//.test(target.pathname) && target.href !== address) next = target.href;
+    if (target && target.hostname === new URL(source.url).hostname && target.pathname.endsWith('.htm') && !/\/info\//.test(target.pathname) && target.href !== address) next = target.href;
   });
   return { items: [...items.values()], next };
 }

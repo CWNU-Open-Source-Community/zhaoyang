@@ -1,3 +1,5 @@
+import { hasC0, replaceC0 } from '../shared/control-characters.mjs';
+
 // Reads the verified directory, work list and read-only preview metadata. Never reads questions or submits.
 const HOME_HOST = 'mooc2-ans.chaoxing.com';
 const LIST_HOST = 'mooc1.chaoxing.com';
@@ -5,8 +7,8 @@ const HOME_PATH = '/mooc2-ans/mycourse/stu';
 const LIST_PATH = '/mooc2/work/list';
 const TASK_PATH = '/mooc-ans/mooc2/work/task';
 const PREVIEW_PATH = '/mooc-ans/mooc2/work/preview';
-const clean = value => String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
-const id = value => typeof value === 'string' && value.length > 0 && value.length <= 160 && !/[\u0000-\u0020]/.test(value);
+const clean = value => replaceC0(String(value || ''), ' ').replace(/\s+/g, ' ').trim();
+const id = value => typeof value === 'string' && value.length > 0 && value.length <= 160 && !hasC0(value) && !value.includes(' ');
 
 function official(value) {
   try {

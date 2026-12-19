@@ -2,7 +2,7 @@ import ClearLocalRecords, { ClearStatus, useClearLocalRecords } from './ClearLoc
 import Segments from './Segments.jsx';
 import { lazy, Suspense, useId, useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useDragControls, useIsPresent } from 'motion/react';
-import { ArrowUpRight, Bell, BookOpen, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CreditCard, ExternalLink, GraduationCap, History, Landmark, Link2, MapPin, Palette, RefreshCw, ScanLine, Search, Settings2, ShieldCheck, Sparkles, UserRound, Wallet, X, Zap, Clock3, Bookmark, Plus, EyeOff, FileDown, SlidersHorizontal, CircleAlert, CheckCircle2, Circle, Copy, LogOut, ChevronUp, RotateCcw, BellRing } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Landmark, Link2, MapPin, RefreshCw, ScanLine, Wallet, X, Zap, Clock3, EyeOff, CircleAlert, CheckCircle2, RotateCcw, BellRing } from 'lucide-react';
 import { COURSES, IMPORT_COURSE, EXAMS, GRADES, DEFAULT_STATE, TIMES, WEEKDAYS } from './data';
 import CampusServiceIcon from './CampusServiceIcons.jsx';
 import CompactCampusIcon from './CompactCampusIcons.jsx';
@@ -98,7 +98,7 @@ function DemoCardPage({ state, patch, open, onReturn }) {
   </div>;
 }
 
-function StudyPage({ state, patch, open, studySection, setStudySection, learning }) {
+function StudyPage({ open, studySection, setStudySection, learning }) {
   const [term,setTerm] = useState('2025–2026 春');
   const grades = GRADES[term]; const average = (grades.reduce((sum,g) => sum+g.score*g.credits,0)/grades.reduce((sum,g) => sum+g.credits,0)).toFixed(1);
   return <div className="page study-page"><header className="page-header"><h1>学习</h1><IconButton icon={studySection === '待办' ? RefreshCw : BellRing} label={studySection === '待办' ? '同步学习通作业' : '示例提醒设置'} onClick={() => open(studySection === '待办' ? 'learningImport' : 'reminders')}/></header><Segments label="学习内容" options={['待办','考试','成绩','学分']} selected={studySection} onChange={setStudySection}>
@@ -109,7 +109,7 @@ function StudyPage({ state, patch, open, studySection, setStudySection, learning
   </Segments></div>;
 }
 
-function ProfilePage({ state, open, campus, timetable, learning, children }) {
+function ProfilePage({ open, campus, timetable, learning, children }) {
   const real = campus.state === 'connected';
   const student = real ? campus.student : null;
   return <div className="page profile-page">
@@ -424,7 +424,7 @@ export default function App() {
   const showLive = () => { setCampusMode('live'); scroll.current?.scrollTo({ top: 0 }); };
   const showDemo = () => { setCampusMode('demo'); scroll.current?.scrollTo({ top: 0 }); };
   const cardPage = campusMode === 'demo' ? <DemoCardPage state={state} patch={patch} open={open} onReturn={showLive}/> : <LiveCampusPage campus={campus} pending={campusPending} onAction={runCampusAction} onCodeOpen={() => open('campusCode')} onDemo={showDemo} onService={id => callNative('openCampusService', { id })} onServiceIssue={issue => open('campusServiceHelp', issue)} onBalance={() => open('campusBalance')} onBills={() => open('campusTransactions')} onElectricity={() => open('campusElectricity')} electricity={campusModules.electricity} services={campusModules.services} onRetryServices={campusModules.loadServices} onLife={provider => open('life', provider)} illustration={<CampusDrawing/>}/>;
-  const page = tab === 'card' ? cardPage : tab === 'schedule' ? <SchedulePage state={state} open={open} week={week} setWeek={setWeek} view={view} setView={setView} pickedDate={pickedDate} setPickedDate={setPickedDate} timetable={timetable} onImport={() => open('import')} onExample={() => chooseTimetable('demo')}/> : tab === 'study' ? <StudyPage state={state} patch={patch} open={open} studySection={studySection} setStudySection={setStudySection} learning={learning}/> : tab === 'notices' ? <Notices state={state} patch={patch} open={open} notices={notices}/> : <ProfilePage state={state} open={open} campus={campus} timetable={timetable} learning={learning}>
+  const page = tab === 'card' ? cardPage : tab === 'schedule' ? <SchedulePage state={state} open={open} week={week} setWeek={setWeek} view={view} setView={setView} pickedDate={pickedDate} setPickedDate={setPickedDate} timetable={timetable} onImport={() => open('import')} onExample={() => chooseTimetable('demo')}/> : tab === 'study' ? <StudyPage open={open} studySection={studySection} setStudySection={setStudySection} learning={learning}/> : tab === 'notices' ? <Notices state={state} patch={patch} open={open} notices={notices}/> : <ProfilePage open={open} campus={campus} timetable={timetable} learning={learning}>
     {!sheet && <>
       <ClearStatus operation={timetableClear} label="课表"/>
       <ClearStatus operation={learningClear} label="作业"/>

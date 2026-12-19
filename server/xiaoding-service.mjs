@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { cleanServiceText as clean, isOpaqueToken } from '../shared/control-characters.mjs';
 import { createXiaodingCrypto, encryptXiaodingPoint } from './xiaoding-crypto.mjs';
 import { LocalConfigurationError } from './local-config.mjs';
 
@@ -7,10 +8,8 @@ const AUTH = '/authorization/oauth2/whole/encrypt';
 const PAGE_SIZE = 20;
 const MAX_RESPONSE = 2 * 1024 * 1024;
 const SESSION_MS = 8 * 60 * 60_000;
-const clean = (value, max = 160) => typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f<>]/g, '').slice(0, max) : '';
 const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 const phoneValid = value => typeof value === 'string' && /^1\d{10}$/.test(value);
-const opaqueToken = value => typeof value === 'string' && value.length > 0 && value.length <= 8192 && !/[\s\x00-\x1f\x7f]/.test(value);
 
 export class XiaodingError extends Error {
   constructor(message, status = 400, reason = 'invalid-input') { super(message); this.status = status; this.reason = reason; }
@@ -164,7 +163,7 @@ export function createXiaodingService({ fetchImpl = fetch, now = Date.now, conte
     }
     if (spec.authenticated && entry.account === account) {
       const rotated = response.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-      if (opaqueToken(rotated)) account.token = rotated;
+      if (isOpaqueToken(rotated)) account.token = rotated;
     }
     return body;
   }
@@ -199,7 +198,7 @@ export function createXiaodingService({ fetchImpl = fetch, now = Date.now, conte
       let data;
       try { ({ data } = await request('captcha', entry)); current(entry); }
       catch (error) { if (!existing) contexts.delete(entry.id); throw error; }
-      if (!data || !opaqueToken(data.token) || typeof data.secretKey !== 'string' || ![16,24,32].includes(Buffer.byteLength(data.secretKey))) throw new XiaodingError('校钉验证信息暂不支持，请重试', 502, 'invalid-response');
+      if (!data || !isOpaqueToken(data.token) || typeof data.secretKey !== 'string' || ![16,24,32].includes(Buffer.byteLength(data.secretKey))) throw new XiaodingError('校钉验证信息暂不支持，请重试', 502, 'invalid-response');
       const cover = imageInfo(data.originalImageBase64), piece = imageInfo(data.jigsawImageBase64);
       if (piece.width >= cover.width || piece.height > cover.height) throw new XiaodingError('校钉验证图片尺寸不匹配', 502, 'invalid-response');
       const challenge = { id: randomBytes(24).toString('hex'), token: data.token, key: data.secretKey, maxX: cover.width - piece.width, expires: now() + 120_000, checked: false, verified: false };
@@ -228,7 +227,7 @@ export function createXiaodingService({ fetchImpl = fetch, now = Date.now, conte
       const { data } = await request('login', entry, { phone, mode, secret: mode === 'password' ? password : code }); current(entry);
       let decoded;
       try { decoded = configuredCrypto().decrypt(data); } catch { throw new XiaodingError('校钉登录响应暂不支持，请联系接入方核对', 502, 'invalid-response'); }
-      if (!opaqueToken(decoded?.access_token) || !identifier(decoded?.user?.guid) || decoded.user.phone && decoded.user.phone !== phone) throw new XiaodingError('校钉登录身份响应无效，请重新登录', 502, 'identity-mismatch');
+      if (!isOpaqueToken(decoded?.access_token) || !identifier(decoded?.user?.guid) || decoded.user.phone && decoded.user.phone !== phone) throw new XiaodingError('校钉登录身份响应无效，请重新登录', 502, 'identity-mismatch');
       const expires = now() + Math.min(SESSION_MS, Number.isFinite(Number(decoded.expires_in)) && Number(decoded.expires_in) > 0 ? Number(decoded.expires_in) * 1000 : SESSION_MS);
       entry.account = { token: decoded.access_token, userId: decoded.user.guid, phoneMasked: `${phone.slice(0,3)}****${phone.slice(-4)}`, displayName: clean(decoded.user.alias, 48), connectedAt: now(), expires };
       try { await loadWallet(entry); } catch (error) { entry.account = null; throw error; }

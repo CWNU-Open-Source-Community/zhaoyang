@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { cleanServiceText as text, isOpaqueToken } from '../shared/control-characters.mjs';
 import { parseLifeCode } from '../shared/lifeDevices.mjs';
 import { LifeError } from './life-haile.mjs';
 
@@ -9,10 +10,6 @@ const ROUTES = new Map([
   ['/goods/scan', 'GET'], ['/goods/normal/details', 'GET'],
 ]);
 export const LIFE_COOKIE = 'cwnu_haile_session';
-
-function text(value, max = 160) {
-  return typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f<>]/g, '').slice(0, max) : '';
-}
 
 function phoneValue(value) {
   if (typeof value !== 'string' || !/^1[2-9]\d{9}$/.test(value)) throw new LifeError('请输入正确的11位手机号');
@@ -159,7 +156,7 @@ export function createHaileAccountService({ fetchImpl = fetch, now = Date.now, s
       if (!challenges.has(challengeId)) throw new LifeError('登录已取消，请重新获取验证码');
       // Independent App v2.2.9 LoginWidget's success handler reads data.token.
       const token = loginData && typeof loginData === 'object' && !Array.isArray(loginData) ? loginData.token : null;
-      if (typeof token !== 'string' || !token || token.length > 8192 || /[\s\x00-\x1f\x7f]/.test(token)) {
+      if (!isOpaqueToken(token)) {
         throw new LifeError('海乐登录响应暂不支持，请联系接入方核对', 502, 'invalid-response');
       }
       challenges.delete(challengeId);

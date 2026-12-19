@@ -1,5 +1,6 @@
 import https from 'node:https';
 import { createHash } from 'node:crypto';
+import { hasC0 } from '../shared/control-characters.mjs';
 import { loadElectricity } from './electricity.mjs';
 import { loadCampusCode } from './campus-code.mjs';
 import { CampusQrError } from './campus-qr.mjs';
@@ -238,7 +239,7 @@ export function createCampusBridge({ read = schoolRead, electricity = loadElectr
     let value;
     try { value = JSON.parse(body); } catch { throw new CampusError('登录数据格式不正确', 400); }
     const token = typeof value?.token === 'string' ? value.token.replace(/^bearer\s+/i, '') : '';
-    if (!token || token.length > 8192 || /[\s\x00-\x1f]/.test(token) || value?.source !== 'h5') throw new CampusError('登录数据格式不正确', 400);
+    if (!token || token.length > 8192 || hasC0(token) || /\s/.test(token) || value?.source !== 'h5') throw new CampusError('登录数据格式不正确', 400);
     return { token, source: 'h5' };
   }
 
@@ -290,7 +291,8 @@ export function createCampusBridge({ read = schoolRead, electricity = loadElectr
       }
       if (req.method === 'GET' && url.pathname === '/api/campus/services') {
         const items = await moduleRead(serviceList);
-        send(res, 200, { state: 'ready', message: null, items: items.map(({ appId, ...item }) => item) }); return;
+        send(res, 200, { state: 'ready', message: null,
+          items: items.map(({ id, title, officialName, href, state, message }) => ({ id, title, officialName, href, state, message })) }); return;
       }
       if (req.method === 'GET' && url.pathname.startsWith('/api/campus/service/')) {
         const id = url.pathname.slice('/api/campus/service/'.length);

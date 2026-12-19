@@ -1,7 +1,8 @@
+import { isNonEmptyText as text, replaceC0 } from './control-characters.mjs';
+
 const MAX_SESSIONS = 12000;
 const fail = (message) => { throw new Error(message); };
 const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
-const text = (v, max = 300) => typeof v === 'string' && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v);
 const ident = (v) => text(v, 160);
 const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const dayValue = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
@@ -44,7 +45,7 @@ function hhmm(n) {
   if (!Number.isInteger(n) || n < 0 || n > 2359 || n % 100 >= 60) fail('学校返回了无法识别的上课时间。');
   return `${String(Math.floor(n / 100)).padStart(2, '0')}:${String(n % 100).padStart(2, '0')}`;
 }
-const clean = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim() : '';
+const clean = v => typeof v === 'string' ? replaceC0(v, ' ').trim() : '';
 const teacherNames = list => [...new Set((list || []).map(t => clean(t.person?.nameZh || t.person?.name || t.teacher?.nameZh || t.teacher?.name || t.personName)).filter(Boolean))];
 
 /** Convert only the three observed official responses, not page summary strings. */
