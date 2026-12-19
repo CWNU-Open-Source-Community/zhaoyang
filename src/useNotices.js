@@ -174,10 +174,11 @@ export default function useNotices() {
     return () => { sequence.current += 1; active.current?.abort(); };
   }, [collegeId, refresh]);
 
-  const selectCollege = id => {
+  const selectCollege = (id, filterAfterSelection = false) => {
     if (id && !catalogue.some(source => source.id === id && source.kind === 'college' && source.available)) throw new Error('该学院暂不可用，请选择其他学院。');
     try { localStorage.setItem(SELECTION_KEY, id); } catch { throw new Error('学院选择未能保存在本机，请释放存储空间后重试。'); }
-    if (!id && source === 'college') setSource('academic');
+    if (id && filterAfterSelection) setSource('college');
+    else if (!id && source === 'college') setSource('academic');
     setCollegeId(id);
   };
   return { view: { query, setQuery, source, setSource, filter, setFilter }, collegeId, catalogue, sourcesPending, sourcesError, loadSources, selectCollege, snapshot: data.collegeId === collegeId ? data.snapshot : null, pending: requestState.collegeId === collegeId && requestState.pending, error: requestState.collegeId === collegeId ? requestState.error : '', refresh };
