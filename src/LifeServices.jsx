@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Bluetooth, Check, CheckCircle2, ChevronRight, Download, LogIn, Pencil, Plus, RefreshCw, ScanLine, Smartphone, Trash2 } from 'lucide-react';
+import AndroidInstallLink from './AndroidInstallLink.jsx';
+import { ArrowLeft, Bluetooth, Check, CheckCircle2, ChevronRight, LogIn, Pencil, Plus, RefreshCw, ScanLine, Smartphone, Trash2 } from 'lucide-react';
 import { lifeDeviceIntent, parseLifeCode } from '../shared/lifeDevices.mjs';
 import CampusServiceIcon from './CampusServiceIcons.jsx';
 import LifeScanner from './LifeScanner.jsx';
@@ -88,7 +89,7 @@ function NativeHandoff({ device }) {
     {device ? <div className="life-handoff-device"><CampusServiceIcon name="water"/><span><strong>{device.alias || device.label}</strong><small>{device.id}</small></span></div> : null}
     <a className="primary-button" href={href} onClick={() => setRequested(true)}><Smartphone size={18}/>打开朝阳 Android 应用</a>
     {requested ? <p className="life-note life-handoff-status" role="status">已请求打开应用；若没有响应，请先安装 Android 版本。Android 内需单独登录校钉。</p> : null}
-    <details className="life-install-help"><summary>还没有安装？</summary><p className="life-note">在 Android 手机下载并安装朝阳，再回到这里打开设备。当前网页也可以识别、保存设备。</p><a className="secondary-button" href="/downloads/cwnu-campus.apk" download><Download size={16}/>下载 Android 安装包</a></details>
+    <details className="life-install-help"><summary>还没有安装？</summary><p className="life-note">在 Android 手机下载并安装朝阳，再回到这里打开设备。当前网页也可以识别、保存设备。</p><AndroidInstallLink className="secondary-button"/></details>
   </div>;
 }
 

@@ -34,15 +34,22 @@ export function validateNoticeSources(input) {
   });
 }
 
+export function validateNoticeItem(item) {
+  if (!item || typeof item !== 'object') return fail();
+  const url = officialNoticeUrl(item.url);
+  const validDate = item.date === null || /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') && Number.isFinite(Date.parse(item.date + 'T00:00:00Z')) && new Date(item.date + 'T00:00:00Z').toISOString().slice(0, 10) === item.date;
+  if (!text(item.id, 500) || !text(item.title, 1000) || !url || !text(item.sourceId, 100) || !text(item.source, 150) || !['academic', 'college'].includes(item.kind) || !validDate) return fail();
+  return { id: item.id, title: item.title.trim(), url, date: item.date, sourceId: item.sourceId, source: item.source, kind: item.kind };
+}
+
 export function validateNoticeSnapshot(input, collegeId = '') {
   if (!Array.isArray(input?.items) || input.items.length > 5000 || !Array.isArray(input.sources) || input.sources.length > 10) return fail();
   const itemIds = new Set();
   const items = input.items.map(item => {
-    const url = officialNoticeUrl(item.url);
-    const validDate = item.date === null || /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') && Number.isFinite(Date.parse(item.date + 'T00:00:00Z')) && new Date(item.date + 'T00:00:00Z').toISOString().slice(0, 10) === item.date;
-    if (!text(item.id, 500) || itemIds.has(item.id) || !text(item.title, 1000) || !url || !text(item.sourceId, 100) || !text(item.source, 150) || !['academic', 'college'].includes(item.kind) || item.kind === 'college' && item.sourceId !== collegeId || !validDate) return fail();
-    itemIds.add(item.id);
-    return { id: item.id, title: item.title.trim(), url, date: item.date, sourceId: item.sourceId, source: item.source, kind: item.kind };
+    const clean = validateNoticeItem(item);
+    if (itemIds.has(clean.id) || clean.kind === 'college' && clean.sourceId !== collegeId) return fail();
+    itemIds.add(clean.id);
+    return clean;
   });
   const sourceIds = new Set();
   const sources = input.sources.map(source => {
@@ -111,6 +118,10 @@ function readSources() { try { return validateNoticeSources(JSON.parse(localStor
 
 export default function useNotices() {
   const [collegeId, setCollegeId] = useState(readSelection);
+  // A tab change unmounts Notices but should not discard the user's search.
+  const [query, setQuery] = useState('');
+  const [source, setSource] = useState('all');
+  const [filter, setFilter] = useState('全部');
   const [catalogue, setCatalogue] = useState(readSources);
   const [sourcesPending, setSourcesPending] = useState(false);
   const [sourcesError, setSourcesError] = useState('');
@@ -163,10 +174,12 @@ export default function useNotices() {
     return () => { sequence.current += 1; active.current?.abort(); };
   }, [collegeId, refresh]);
 
-  const selectCollege = id => {
+  const selectCollege = (id, filterAfterSelection = false) => {
     if (id && !catalogue.some(source => source.id === id && source.kind === 'college' && source.available)) throw new Error('该学院暂不可用，请选择其他学院。');
     try { localStorage.setItem(SELECTION_KEY, id); } catch { throw new Error('学院选择未能保存在本机，请释放存储空间后重试。'); }
+    if (id && filterAfterSelection) setSource('college');
+    else if (!id && source === 'college') setSource('academic');
     setCollegeId(id);
   };
-  return { collegeId, catalogue, sourcesPending, sourcesError, loadSources, selectCollege, snapshot: data.collegeId === collegeId ? data.snapshot : null, pending: requestState.collegeId === collegeId && requestState.pending, error: requestState.collegeId === collegeId ? requestState.error : '', refresh };
+  return { view: { query, setQuery, source, setSource, filter, setFilter }, collegeId, catalogue, sourcesPending, sourcesError, loadSources, selectCollege, snapshot: data.collegeId === collegeId ? data.snapshot : null, pending: requestState.collegeId === collegeId && requestState.pending, error: requestState.collegeId === collegeId ? requestState.error : '', refresh };
 }

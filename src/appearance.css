@@ -49,6 +49,7 @@
 .phone .task-content > strong { font-size: calc(15px * var(--font-scale, 1)); line-height: calc(1.7 * var(--line-scale, 1)); }
 .phone .notice-row h2 { font-size: calc(16px * var(--font-scale, 1)); line-height: calc(1.8 * var(--line-scale, 1)); }
 .phone .row-copy strong { font-size: calc(14px * var(--font-scale, 1)); line-height: calc(1.5 * var(--line-scale, 1)); }
+.phone .privacy-points p { font-size: calc(12px * var(--font-scale, 1)); line-height: calc(1.8 * var(--line-scale, 1)); }
 .phone .paragraph { font-size: calc(13px * var(--font-scale, 1)); line-height: calc(1.9 * var(--line-scale, 1)); }
 .phone .notice-detail-body { font-size: calc(14px * var(--font-scale, 1)); line-height: calc(2 * var(--line-scale, 1)); }
 .phone .sheet-intro { font-size: calc(16px * var(--font-scale, 1)); line-height: calc(1.8 * var(--line-scale, 1)); }

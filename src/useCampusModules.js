@@ -28,10 +28,14 @@ export default function useCampusModules(campus, onSessionCheck) {
     update({ ...empty, ...extra, state: 'loading' });
     try {
       const result = await request(controller.signal);
-      if (!controller.signal.aborted && current === generation.current) update(result);
+      if (controller.signal.aborted || current !== generation.current) return;
+      update(result);
+      return result;
     } catch (error) {
       if (controller.signal.aborted || current !== generation.current) return;
-      update({ ...empty, ...extra, state: 'error', message: error instanceof TypeError || error instanceof SyntaxError ? '暂时无法读取，请重试。' : error.message });
+      const result = { ...empty, ...extra, state: 'error', message: error instanceof TypeError || error instanceof SyntaxError ? '暂时无法读取，请重试。' : error.message };
+      update(result);
+      return result;
     }
   }, []);
 
