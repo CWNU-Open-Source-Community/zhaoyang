@@ -13,3 +13,11 @@
   .demo-stage:not(.native-app) { padding-block: 0; }
   .demo-stage:not(.native-app) > .phone { height: 100dvh; min-height: 0; border-radius: 0; }
 }
+
+/* Secondary actions remain readable without competing with the lacquer-red
+   selected tab. The status marker is readable text, not decorative chrome. */
+:root { --action-ink: #705b65; }
+.bottom-nav button:not(.active), .prototype-marker,
+.service-list .row-value, .service-list .row-copy small { color: var(--action-ink); }
+.prototype-marker { font-size: 11px; }
+@media (prefers-contrast: more) { :root { --action-ink: #523d47; } }
