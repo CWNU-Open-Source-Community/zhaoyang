@@ -190,7 +190,7 @@ export default function App() {
   if (sheet?.type === 'campus') { title = '华凤校区'; body = <><p className="sheet-intro">西华师范大学</p><div className="info-box"><MapPin size={20}/><span>四川省南充市顺庆区师大路1号</span></div><a className="primary-button" href="https://www.cwnu.edu.cn/" target="_blank" rel="noreferrer">学校官网<ExternalLink size={17}/></a></>; }
   if (sheet?.type === 'learningImport') { title = '同步学习通作业'; body = <LearningImport learning={learning} onImport={snapshot => { learning.importSnapshot(snapshot); setStudySection('待办'); navigate('study'); notify('所选课程作业已导入'); }} onClose={close}/>; }
   if (sheet?.type === 'learningAccount') { title = '学习通作业'; body = <LearningAccount learning={learning} onImport={() => open('learningImport')} onView={() => { close(); setStudySection('待办'); navigate('study'); }} onClear={async () => { try { await learning.clear(); close(); notify('本机作业已清除'); } catch (error) { notify(error.message); } }}/>; }
-  if (sheet?.type === 'learningTask') { title = sheet.item.title; body = <LearningTaskDetails task={sheet.item} learning={learning} onOpen={() => callNative('openLearningTask', { accountId: learning.nativeAccountId, courseId: sheet.item.courseId, classId: sheet.item.classId, taskId: sheet.item.id })}/>; }
+  if (sheet?.type === 'learningTask') { title = '作业详情'; body = <LearningTaskDetails task={sheet.item} learning={learning} onOpen={() => callNative('openLearningTask', { accountId: learning.nativeAccountId, courseId: sheet.item.courseId, classId: sheet.item.classId, taskId: sheet.item.id })}/>; }
   if (sheet?.type === 'course') {
     const course = sheet.item;
     const courseId = course.courseId || course.id;
