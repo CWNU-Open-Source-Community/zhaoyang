@@ -1,3 +1,5 @@
+@import "./reading-font.css";
+
 /* Adobe Source Han Serif, Simplified Chinese variable font; SIL OFL 1.1. */
 @font-face {
   font-family: 'Source Han Serif Campus';
@@ -8,7 +10,7 @@
 }
 
 :root {
-  --font-campus: 'Source Han Serif Campus', 'Source Han Serif SC', serif;
+  --font-campus: 'Zhaoyang Reading', 'Source Han Serif Campus', 'Source Han Serif SC', serif;
   font-family: var(--font-campus);
   font-synthesis: none;
 }
