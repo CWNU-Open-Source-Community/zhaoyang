@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Bookmark, Check, ChevronRight, ExternalLink, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
 import './Notices.css';
+import { bookmarkDetails } from './noticeBookmarks.js';
 
 function IconButton({ icon: Icon, label, onClick, disabled, className = '' }) {
   return <button className={`icon-button ${className}`} aria-label={label} title={label} onClick={onClick} disabled={disabled}><Icon size={20} strokeWidth={1.75}/></button>;
@@ -17,8 +18,10 @@ export default function Notices({ state, patch, open, notices }) {
   const selectedCollege = notices.catalogue.find(item => item.id === notices.collegeId && item.kind === 'college');
   const collegeName = selectedCollege?.name || notices.snapshot?.sources.find(item => item.id === notices.collegeId)?.name;
   const search = query.trim().toLocaleLowerCase();
-  const list = items.filter(item => (source === 'all' || source === item.kind) && (filter !== '未读' || !state.read.includes(item.id)) && (filter !== '收藏' || state.saved.includes(item.id)) && `${item.title} ${item.source}`.toLocaleLowerCase().includes(search));
-  const savedCount = items.filter(item => state.saved.includes(item.id)).length;
+  const bookmarks = useMemo(() => bookmarkDetails(state.saved, state.savedNotices, items), [state.saved, state.savedNotices, items]);
+  const missingCount = state.saved.length - bookmarks.length;
+  const list = (filter === '收藏' ? bookmarks : items).filter(item => (source === 'all' || source === item.kind) && (filter !== '未读' || !state.read.includes(item.id)) && (source !== 'college' || item.sourceId === notices.collegeId) && `${item.title} ${item.source}`.toLocaleLowerCase().includes(search));
+  const savedCount = state.saved.length;
   const resetFilters = () => { setQuery(''); setSource('all'); setFilter('全部'); };
   const chooseCollege = () => { notices.loadSources(); open('noticeSources'); };
   return <div className="page notices-page">
@@ -30,7 +33,11 @@ export default function Notices({ state, patch, open, notices }) {
     {notices.error ? <p className="notice-load-message" role="status">{notices.error}<button onClick={() => notices.refresh()} disabled={notices.pending}>重试</button></p> : null}
     {notices.snapshot?.sources.filter(item => item.state !== 'ready').map(item => <p className="notice-source-message" role="status" key={item.id}>{item.name}{item.state === 'stale' ? '暂时无法更新，显示已保存公告。' : '暂时无法读取。'}</p>)}
     <div className="notice-toolbar"><div className="filter-chips">{['全部', '未读', '收藏'].map(label => <button key={label} className={filter === label ? 'selected' : ''} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}{label === '收藏' && savedCount ? <small>{savedCount}</small> : null}</button>)}</div><span>{list.length} 条</span></div>
-    <div className="notice-list">{list.length ? list.map(item => <button className="notice-row" key={item.id} onClick={() => { if (!state.read.includes(item.id)) patch({ read: [...state.read, item.id] }); open('notice', item); }}><div className="notice-meta"><span>{item.source}</span>{item.date ? <time dateTime={item.date}>{Number(item.date.slice(5, 7))}月{Number(item.date.slice(8))}日</time> : <span className="notice-date-missing">日期未提供</span>}</div><div className="notice-heading"><h2>{!state.read.includes(item.id) ? <span className="unread-dot"/> : null}{item.title}</h2>{state.saved.includes(item.id) ? <Bookmark size={15} fill="currentColor"/> : <ChevronRight size={16}/>}</div></button>) : <div className="empty"><Search size={30} strokeWidth={1.4}/><p>{notices.pending && !items.length ? '正在读取公告' : query ? '没有找到相关公告' : filter === '收藏' ? '还没有收藏的公告' : filter === '未读' ? '没有未读公告' : '暂无可显示的公告'}</p>{items.length ? <button className="text-button" onClick={resetFilters}>查看全部公告</button> : notices.pending ? null : <button className="text-button" onClick={() => notices.refresh()}>重新读取</button>}</div>}</div>
+    {filter === '收藏' && missingCount > 0 ? <p className="notice-load-message" role="status">
+      有 {missingCount} 条旧收藏缺少可用详情，暂时无法打开。
+      <button onClick={() => patch({ saved: bookmarks.map(item => item.id), savedNotices: bookmarks })}>清理缺失的收藏</button>
+    </p> : null}
+    <div className="notice-list">{list.length ? list.map(item => <button className="notice-row" key={item.id} onClick={() => { if (!state.read.includes(item.id)) patch({ read: [...state.read, item.id] }); open('notice', item); }}><div className="notice-meta"><span>{item.source}</span>{item.date ? <time dateTime={item.date}>{Number(item.date.slice(5, 7))}月{Number(item.date.slice(8))}日</time> : <span className="notice-date-missing">日期未提供</span>}</div><div className="notice-heading"><h2>{!state.read.includes(item.id) ? <span className="unread-dot"/> : null}{item.title}</h2>{state.saved.includes(item.id) ? <Bookmark size={15} fill="currentColor"/> : <ChevronRight size={16}/>}</div></button>) : <div className="empty"><Search size={30} strokeWidth={1.4}/><p>{notices.pending && !items.length ? '正在读取公告' : query ? '没有找到相关公告' : filter === '收藏' ? (savedCount ? '当前筛选没有可显示的收藏' : '还没有收藏的公告') : filter === '未读' ? '没有未读公告' : '暂无可显示的公告'}</p>{items.length ? <button className="text-button" onClick={resetFilters}>查看全部公告</button> : notices.pending ? null : <button className="text-button" onClick={() => notices.refresh()}>重新读取</button>}</div>}</div>
   </div>;
 }
 

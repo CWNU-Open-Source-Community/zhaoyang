@@ -16,6 +16,7 @@ import SchedulePage, { AcademicAccount, AllTimetableCourses, TimetableImport } f
 import { formatDate, importedCourseList, teachingWeek } from './timetableView.js';
 import useLearning from './useLearning.js';
 import LearningTasks, { LearningAccount, LearningImport, LearningTaskDetails } from './LearningTasks.jsx';
+import { bookmarkDetails, bookmarkIds } from './noticeBookmarks.js';
 import useNotices from './useNotices.js';
 import Notices, { NoticeDetails, NoticeSourcePicker } from './Notices.jsx';
 import './appearance.css';
@@ -30,7 +31,16 @@ const DEFAULT_APPEARANCE = { fontScale: 1, lineSpacing: 'compact' };
 const DEMO_ROOM_FEES = { '华凤 5舍 306': 34.8, '华凤 5舍 308': 18.2, '华凤 8舍 402': 52.6 };
 const NAV = [{ id: 'card', label: '朝阳码' },{ id: 'schedule', label: '课表' },{ id: 'study', label: '学习' },{ id: 'notices', label: '公告' },{ id: 'profile', label: '我的' }];
 const nowTime = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
-function loadState() { try { const state = JSON.parse(localStorage.getItem(STORAGE_KEY)); return state?.version === 1 ? { ...DEFAULT_STATE, ...state } : DEFAULT_STATE; } catch { return DEFAULT_STATE; } }
+function loadState() {
+  try {
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (state?.version === 1) {
+      const saved = bookmarkIds(state.saved);
+      return { ...DEFAULT_STATE, ...state, saved, savedNotices: bookmarkDetails(saved, state.savedNotices) };
+    }
+  } catch { /* Fall back to the initial preferences. */ }
+  return DEFAULT_STATE;
+}
 function IconButton({ icon: Icon, art, label, onClick, className = '', ...props }) { return <button className={`icon-button ${art ? 'compact-icon-button' : ''} ${className}`} aria-label={label} title={label} onClick={onClick} {...props}>{art ? <CompactCampusIcon name={art}/> : <Icon size={20} strokeWidth={1.75}/>}</button>; }
 function SectionHead({ title, action, onClick }) { return <div className="section-head"><h2>{title}</h2>{action ? <button className="text-button" onClick={onClick}>{action}<ChevronRight size={15}/></button> : null}</div>; }
 function Row({ icon: Icon, art, title, subtitle, value, onClick, children }) { return <button className="setting-row" onClick={onClick}>{art ? <span className="row-icon compact-row-icon"><CompactCampusIcon name={art}/></span> : Icon ? <span className="row-icon"><Icon size={20} strokeWidth={1.7}/></span> : null}<span className="row-copy"><strong>{title}</strong>{subtitle ? <small>{subtitle}</small> : null}</span>{children || <><span className="row-value">{value}</span><ChevronRight size={17}/></>}</button>; }
@@ -126,6 +136,19 @@ export default function App() {
   const learning = useLearning();
   const notices = useNotices();
   const [state, setState] = useState(loadState); const [tab, setTab] = useState('card'); const [sheet, setSheet] = useState(null); const [toast, setToast] = useState(''); const [week,setWeek] = useState(() => timetable.mode === 'imported' && timetable.snapshot ? teachingWeek(timetable.snapshot.semester) : 9); const [view,setView] = useState('周'); const [day,setDay] = useState(0); const [studySection,setStudySection] = useState('待办'); const scroll = useRef(null);
+  useEffect(() => {
+    const live = notices.snapshot?.items;
+    if (!live?.length) return;
+    setState(current => {
+      if (!current.saved.length) return current;
+      const details = bookmarkDetails(current.saved, current.savedNotices, live);
+      return JSON.stringify(details) === JSON.stringify(current.savedNotices || []) ? current : { ...current, savedNotices: details };
+    });
+  }, [notices.snapshot]);
+  const toggleBookmark = item => setState(current => {
+    const saved = current.saved.includes(item.id) ? current.saved.filter(id => id !== item.id) : [...current.saved, item.id];
+    return { ...current, saved, savedNotices: bookmarkDetails(saved, current.savedNotices, [item]) };
+  });
   const appearance = { ...DEFAULT_APPEARANCE, ...state.appearance };
   const [campusMode, setCampusMode] = useState('live');
   const { snapshot: campus, pending: campusPending, run: campusAction } = useCampusConnection();
@@ -206,7 +229,7 @@ export default function App() {
   if (sheet?.type === 'exam') { title = sheet.item.title; body = <><p className="detail-meta">{sheet.item.type}</p><div className="detail-grid"><span>日期<strong>{sheet.item.date}</strong></span><span>时间<strong>{sheet.item.time}</strong></span><span>地点<strong>{sheet.item.room}</strong></span><span>座位<strong>{sheet.item.seat}</strong></span></div><ToggleRow title="考前提醒" subtitle="提前一天及考前一小时" checked={state.reminders.includes(sheet.item.id)} onChange={checked => patch({ reminders: checked ? [...state.reminders,sheet.item.id] : state.reminders.filter(id => id !== sheet.item.id) })}/><p className="footnote">提醒仅保存于此原型，不发送系统通知。</p></>; }
   if (sheet?.type === 'grade') { title = sheet.item.name; body = <><div className="sheet-balance"><small>{sheet.item.term}</small><strong>{sheet.item.score}<span> 分</span></strong></div><div className="detail-grid"><span>学分<strong>{sheet.item.credits}</strong></span><span>考核方式<strong>考试</strong></span><span>课程类别<strong>必修课</strong></span><span>状态<strong>已通过</strong></span></div></>; }
   if (sheet?.type === 'credit') { title = sheet.item.name; body = <><div className="sheet-balance"><small>已获学分 / 毕业要求</small><strong>{sheet.item.got}<span> / {sheet.item.total}</span></strong></div><div className="progress"><span style={{width:`${sheet.item.got/sheet.item.total*100}%`}}/></div><p className="paragraph muted">还需修读 {sheet.item.total - sheet.item.got} 学分。</p><button className="secondary-button" onClick={() => { close(); setStudySection('成绩'); }}>查看已修课程</button></>; }
-  if (sheet?.type === 'notice') { title = '公告详情'; body = <NoticeDetails notice={sheet.item} saved={state.saved.includes(sheet.item.id)} onToggleSaved={() => patch({ saved: state.saved.includes(sheet.item.id) ? state.saved.filter(id => id !== sheet.item.id) : [...state.saved,sheet.item.id] })}/>; }
+  if (sheet?.type === 'notice') { title = '公告详情'; body = <NoticeDetails notice={sheet.item} saved={state.saved.includes(sheet.item.id)} onToggleSaved={() => toggleBookmark(sheet.item)}/>; }
   if (sheet?.type === 'noticeSources' || sheet?.type === 'subscriptions') { title = '公告来源'; body = <NoticeSourcePicker notices={notices} onDone={close}/>; }
   if (sheet?.type === 'calendar') { title = '校历'; body = <CalendarContent/>; }
   if (sheet?.type === 'wiki') { title = '校园生活指南'; body = <><p className="sheet-intro">SCSWiki</p><p className="muted paragraph">从校园生活经验，到学习与办事信息。</p><a className="primary-button" href="https://scswiki.com/" target="_blank" rel="noreferrer">打开 SCSWiki<ExternalLink size={16}/></a><h3 className="inline-heading">官方信息</h3><a className="setting-row" href="https://www.cwnu.edu.cn/" target="_blank" rel="noreferrer"><span className="row-icon"><Landmark size={20}/></span><span className="row-copy"><strong>学校官网</strong></span><ExternalLink size={16}/></a><a className="setting-row" href="https://nic.cwnu.edu.cn/info/1003/1472.htm" target="_blank" rel="noreferrer"><span className="row-icon"><Link2 size={20}/></span><span className="row-copy"><strong>校园门户使用说明</strong></span><ExternalLink size={16}/></a></>; }
