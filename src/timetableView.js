@@ -16,8 +16,20 @@ export function teachingWeek(semester, today = dateInChina()) {
   return Math.max(1, Math.min(semester.weekCount, raw));
 }
 
+export function weekPosition(semester, today = dateInChina()) {
+  return {
+    week: teachingWeek(semester, today),
+    label: today < semester.startDate ? '开学周' : today > semester.endDate ? '末周' : '本周',
+  };
+}
+
 export function weekDates(semester, week) {
   return Array.from({ length: 7 }, (_, day) => addDays(semester.startDate, (week - 1) * 7 + day));
+}
+
+export function selectWeekDay(dates, pickedDate, today) {
+  const picked = dates.indexOf(pickedDate);
+  return picked >= 0 ? picked : Math.max(0, dates.indexOf(today));
 }
 
 export function formatDate(date) {

@@ -85,13 +85,25 @@ export function learningSummary(snapshot) {
   return summary;
 }
 
+// Only an explicit timestamp can be placed on an absolute timeline. The native
+// source deliberately keeps month/day/time without guessing a year.
+export function learningDeadlineGroup(task) {
+  if (task.deadline) return 'dated';
+  return task.deadlineText ? 'original' : 'unknown';
+}
+
+const deadlineGroups = ['dated', 'original', 'unknown'];
+
 export function learningTasks(snapshot, { status = '未交', sort = 'deadline' } = {}) {
   const tasks = snapshot.courses.flatMap(course => course.tasks.map(task => ({ ...task, key: JSON.stringify([course.id, course.classId, task.id]), courseId: course.id, classId: course.classId, courseName: course.name, courseComplete: course.complete })));
   return tasks.filter(task => learningTaskStatus(task.statusText) === status).sort((a, b) => {
     if (sort === 'deadline') {
-      if (a.deadline && !b.deadline) return -1;
-      if (!a.deadline && b.deadline) return 1;
-      if (a.deadline && b.deadline && a.deadline !== b.deadline) return a.deadline.localeCompare(b.deadline);
+      const group = deadlineGroups.indexOf(learningDeadlineGroup(a)) - deadlineGroups.indexOf(learningDeadlineGroup(b));
+      if (group) return group;
+      if (a.deadline && b.deadline) {
+        const diff = Date.parse(a.deadline) - Date.parse(b.deadline);
+        if (diff) return diff;
+      }
     }
     return a.courseName.localeCompare(b.courseName, 'zh-CN') || a.title.localeCompare(b.title, 'zh-CN') || a.id.localeCompare(b.id);
   });

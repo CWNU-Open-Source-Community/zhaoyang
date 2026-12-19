@@ -1,7 +1,10 @@
-.notice-college-choice { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; padding: 15px 1px 5px; min-height: 48px; color: var(--muted); }
-.notice-college-choice > span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.7; color: #876b78; }
-.notice-college-choice > small { flex-shrink: 0; font-size: 11px; }
-.notice-college-choice > svg { flex-shrink: 0; }
+/* Keep one clear entry and allow long college names to wrap. */
+.notices-page .notice-page-header { gap: 8px; margin-bottom: 10px; align-items: center; }
+.notice-page-header > div:first-child { min-width: 0; flex: 1; }
+.notice-page-header .header-actions { align-items: center; min-width: 0; max-width: 57%; }
+.notice-page-header .icon-button { flex: none; }
+.notice-college-choice { display: flex; align-items: center; gap: 3px; text-align: left; min-width: 0; min-height: 44px; color: #876b78; }
+.notice-college-choice > span { min-width: 0; overflow-wrap: anywhere; font-size: calc(12px * var(--font-scale, 1)); line-height: 1.5; }
 .phone .notice-source-filters { justify-content: flex-start; gap: 25px; margin-top: 5px; }
 .notice-update { display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 10px; color: var(--muted); min-height: 36px; margin-top: 5px; }
 .notices-page .notice-toolbar { margin-top: 8px; }
@@ -19,3 +22,7 @@
 .notice-refreshing > svg { animation: notice-refresh-turn 1s linear infinite; }
 @keyframes notice-refresh-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .notice-refreshing > svg { animation: none; } }
+
+.notices-page .notice-page-header .notice-update { flex-wrap: wrap; gap: 2px 8px; justify-content: flex-start; min-height: 0; margin: 0; }
+.notices-page .notice-source-filters button { min-width: 44px; }
+.notices-page .notice-toolbar { margin-top: 2px; }

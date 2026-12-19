@@ -11,6 +11,10 @@ internal object NativeSnapshot {
     fun create(campus: CampusUiState, timetable: TimetableUiState, learning: LearningUiState): JSONObject {
         val card = campus.snapshot
         val selectedLearning = learning.snapshots.find { it.accountId == learning.accountId }
+        val report = learning.syncResult
+        val displayedAccount = selectedLearning?.accountId
+        val scopedStale = report?.stale.orEmpty().filter { it.accountId == displayedAccount }
+        val hasScopedResult = report != null && (report.savedByAccount.containsKey(displayedAccount) || scopedStale.isNotEmpty())
         return obj(
             "campus" to obj("state" to if (card != null) "connected" else "disconnected", "message" to campus.message,
                 "updatedAt" to card?.updatedAt, "sessionAvailable" to (card != null),
@@ -23,7 +27,16 @@ internal object NativeSnapshot {
             "timetableMessage" to timetable.message,
             "learning" to selectedLearning?.let(::learning), "learningAccountId" to selectedLearning?.accountId,
             "learningCourseCollectedAt" to JSONObject().apply { selectedLearning?.courses?.forEach { put(JSONArray(listOf(it.id, it.classId)).toString(), Instant.ofEpochMilli(it.collectedAt).toString()) } },
-            "learningLoading" to learning.loading, "learningMessage" to learning.message,
+            "learningSyncResult" to if (hasScopedResult && report != null) obj(
+                "saved" to (report.savedByAccount[displayedAccount] ?: 0), "failures" to scopedStale.size,
+                "stale" to array(scopedStale.map { JSONArray(listOf(it.courseId, it.classId)).toString() })
+            ) else null,
+            "learningLoading" to learning.loading, "learningMessage" to when {
+                report == null -> learning.message
+                selectedLearning == null -> "本次同步未产生可显示的本机记录，请重试。"
+                !hasScopedResult -> "当前显示所选账户的本机记录，本次没有更新此账户。"
+                else -> "当前显示所选账户本次同步结果。"
+            },
             "electricity" to obj("state" to "official", "message" to null, "updatedAt" to null, "balanceFen" to null, "roomLabel" to "官方电费"),
             "services" to obj("state" to "ready", "message" to null, "items" to array(listOf(
                 "wallet" to "充值", "scan" to "扫一扫", "bill" to "账单", "shield" to "挂失补卡", "library" to "图书馆预约",

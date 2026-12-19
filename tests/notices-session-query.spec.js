@@ -13,6 +13,7 @@ test('session-only filters survive navigation, clear and apply to new data',asyn
   await expect(page.getByText('1 条')).toBeVisible();
   edition=2; await button('刷新公告').click(); await expect(page.getByText('图书馆学院2')).toBeVisible();
   await button('选择公告学院').click(); await page.getByRole('radio',{name:'仅教务处'}).click(); await expect(button('学院')).toHaveAttribute('aria-pressed','false');
+  await expect(button('教务处')).toHaveAttribute('aria-pressed','true');
   await expect(search).toHaveValue('图书馆'); await expect(page.getByText('图书馆教务示例')).toBeVisible();
   await button('收藏').click(); await tab(page,'学习'); await tab(page,'公告'); await expect(button('收藏')).toHaveAttribute('aria-pressed','true');
   await button('查看全部公告').click(); await tab(page,'课表'); await tab(page,'公告'); await expect(search).toHaveValue('');
