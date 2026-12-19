@@ -66,7 +66,7 @@ Windows 将 `./gradlew` 换成 `.\gradlew.bat`。SDK 路径通过 `ANDROID_HOME`
 
 公开构建必须带 `-PpublicBuild=true`，强制排除本机校钉客户端参数。维护者可按 `android/xiaoding.local.properties.example` 在本地提供有权使用的配置，再单独构建；这类配置及安装包不上传公开仓库。公开包中的校钉账号功能会提示缺少配置。
 
-GitHub Actions 自动构建公开配置 APK，产物见仓库的 **Actions → Build → Artifacts**。当前为开发阶段的 debug 构建。
+登录 GitHub，打开 [Build 工作流](https://github.com/CWNU-Open-Source-Community/zhaoyang/actions/workflows/build.yml)，选择最近一次成功的主分支运行，在 **Artifacts** 下载 **zhaoyang-debug**，解压后得到 `app-debug.apk`。这是开发阶段的公开配置 debug 构建，不是正式发行版。若产物已过期或暂不可用，可按上方步骤自行构建。
 
 ## 结构
 
