@@ -27,7 +27,7 @@ function AppSyncEntry({ onSync }) {
   const android = /Android/i.test(navigator.userAgent);
   return <div className="learning-app-entry">{android ? <><a className="primary-button" href="cwnu://learning/sync">一键同步作业<RefreshCw size={16}/></a><p className="learning-note">登录后自动同步课程作业。</p><a className="text-button" href="/downloads/cwnu-campus.apk" download>安装 Android 应用</a></> : <><p className="paragraph muted">请在 Android 应用中登录并同步</p><a className="primary-button" href="/downloads/cwnu-campus.apk" download>下载 Android 应用<FileDown size={16}/></a></>}</div>;
 }
-function OfficialEntry({ onOpen }) { return isNativeApp() ? <button className="secondary-button" onClick={onOpen}>打开学习通<ExternalLink size={16}/></button> : <a className="secondary-button" href="https://i.chaoxing.com/" target="_blank" rel="noopener noreferrer">打开学习通<ExternalLink size={16}/></a>; }
+function OfficialEntry() { return isNativeApp() ? null : <a className="secondary-button" href="https://i.chaoxing.com/" target="_blank" rel="noopener noreferrer">打开学习通<ExternalLink size={16}/></a>; }
 
 export default function LearningTasks({ learning, onImport, onTask }) {
   const [status, setStatus] = useState('未交');
@@ -84,7 +84,7 @@ export function LearningAccount({ learning, onImport, onView, onClear }) {
   return <div className="learning-account">
     {snapshot ? <><div className="binding-status"><BookOpen size={21}/>作业已导入<small>本机保存</small></div><div className="info-box"><span>已同步 {snapshot.courses.length} 门课程</span><strong>{learningSummary(snapshot).tasks} 项作业</strong></div><p className="footnote">最近读取 {dateTime(snapshot.collectedAt)}</p><button className="primary-button" onClick={onView}>查看作业</button><button className="secondary-button" onClick={onImport}>同步作业</button><button className="text-button learning-clear" onClick={() => { try { onClear(); } catch (failure) { setError(failure.message); } }}>清除本机作业</button></> : <><p className="sheet-intro">登录后自动同步课程作业</p><button className="primary-button" onClick={onImport}>在应用中同步</button></>}
     {error ? <p className="learning-error" role="alert">{error}</p> : null}
-    <OfficialEntry onOpen={onImport}/>
+    <OfficialEntry/>
     <p className="learning-note">在 Android 应用中登录并同步，作业保存在本机。</p>
   </div>;
 }
@@ -93,5 +93,5 @@ export function LearningTaskDetails({ task, learning, onOpen }) {
   const now = useDeadlineNow(Boolean(task.deadline));
   const time = learningDeadlineInfo(task, now);
   const collectedAt = learning.courseCollectedAt[learningCourseKey({ id: task.courseId, classId: task.classId })] || learning.snapshot?.collectedAt;
-  return <><div className="detail-grid"><span>课程<strong>{task.courseName}</strong></span><span>状态<strong>{task.statusText}</strong></span><span>时间<strong>{time.label}{time.relative ? <><br/>{time.relative}</> : null}</strong></span><span>读取时间<strong>{dateTime(collectedAt)}</strong></span></div>{task.timeText && task.deadlineText ? <p className="learning-note">{task.timeText}</p> : null}{!task.courseComplete ? <p className="learning-note">此课程未完整读取，请在应用中重新同步。</p> : null}{isNativeApp() ? <button className="primary-button" onClick={onOpen}>打开学习通作业<ExternalLink size={16}/></button> : <a className="primary-button" href={task.url} target="_blank" rel="noopener noreferrer">打开学习通作业<ExternalLink size={16}/></a>}<p className="learning-note">链接过期时，请在应用中重新同步。</p></>;
+  return <><h3 className="learning-detail-title">{task.title}</h3><div className="detail-grid"><span>课程<strong>{task.courseName}</strong></span><span>状态<strong>{task.statusText}</strong></span><span>时间<strong>{time.label}{time.relative ? <><br/>{time.relative}</> : null}</strong></span><span>读取时间<strong>{dateTime(collectedAt)}</strong></span></div>{task.timeText && task.deadlineText ? <p className="learning-note">{task.timeText}</p> : null}{!task.courseComplete ? <p className="learning-note">此课程未完整读取，请在应用中重新同步。</p> : null}{isNativeApp() ? <button className="primary-button" onClick={onOpen}>打开学习通作业<ExternalLink size={16}/></button> : <a className="primary-button" href={task.url} target="_blank" rel="noopener noreferrer">打开学习通作业<ExternalLink size={16}/></a>}<p className="learning-note">链接过期时，请在应用中重新同步。</p></>;
 }
