@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ChevronRight, Clock3, ExternalLink, FileDown, RefreshCw } from 'lucide-react';
 import { learningCourseKey, learningDeadlineInfo, learningSummary, learningTasks } from '../shared/learning.mjs';
 import { readLearningFile, readLearningText } from './useLearning.js';
+import AndroidInstallLink from './AndroidInstallLink.jsx';
 import './LearningTasks.css';
 import { isNativeApp } from './nativeBridge.js';
 
@@ -25,23 +26,36 @@ function Deadline({ task, now }) {
 function AppSyncEntry({ onSync }) {
   if (isNativeApp()) return <div className="learning-app-entry"><button className="primary-button" onClick={onSync}>同步学习通作业<RefreshCw size={16}/></button></div>;
   const android = /Android/i.test(navigator.userAgent);
-  return <div className="learning-app-entry">{android ? <><a className="primary-button" href="cwnu://learning/sync">一键同步作业<RefreshCw size={16}/></a><p className="learning-note">登录后自动同步课程作业。</p><a className="text-button" href="/downloads/cwnu-campus.apk" download>安装 Android 应用</a></> : <><p className="paragraph muted">请在 Android 应用中登录并同步</p><a className="primary-button" href="/downloads/cwnu-campus.apk" download>下载 Android 应用<FileDown size={16}/></a></>}</div>;
+  return <div className="learning-app-entry">{android ? <><a className="primary-button" href="cwnu://learning/sync">一键同步作业<RefreshCw size={16}/></a><p className="learning-note">登录后自动同步课程作业。</p><AndroidInstallLink className="text-button"/></> : <><p className="paragraph muted">请在 Android 应用中登录并同步</p><AndroidInstallLink className="primary-button"/></>}</div>;
 }
-function OfficialEntry({ onOpen }) { return isNativeApp() ? <button className="secondary-button" onClick={onOpen}>打开学习通<ExternalLink size={16}/></button> : <a className="secondary-button" href="https://i.chaoxing.com/" target="_blank" rel="noopener noreferrer">打开学习通<ExternalLink size={16}/></a>; }
+function OfficialEntry() { return isNativeApp() ? null : <a className="secondary-button" href="https://i.chaoxing.com/" target="_blank" rel="noopener noreferrer">打开学习通<ExternalLink size={16}/></a>; }
 
+function SyncResult({ learning }) {
+  const report = learning.syncResult;
+  if (!report) return learning.syncMessage ? <p className="learning-note" role="status">{learning.syncMessage}</p> : null;
+  const stale = (learning.snapshot?.courses || []).filter(course => report.stale?.includes(learningCourseKey(course)));
+  return <div className="learning-note" role="status">
+    <p>本次同步：成功 {report.saved} 门，失败 {report.failures} 门。</p>
+    {stale.map(course => {
+      const key = learningCourseKey(course);
+      const stamp = learning.courseCollectedAt[key];
+      return <p key={key}>{course.name} · 使用上次记录{stamp ? ` · ${dateTime(stamp)}` : ''}</p>;
+    })}
+  </div>;
+}
 export default function LearningTasks({ learning, onImport, onTask }) {
   const [status, setStatus] = useState('未交');
   const [sort, setSort] = useState('deadline');
   const snapshot = learning.snapshot;
   const now = useDeadlineNow(Boolean(snapshot?.courses.some(course => course.tasks.some(task => task.deadline))));
-  if (!snapshot) return <div className="empty learning-empty"><BookOpen size={30} strokeWidth={1.4}/><p>学习通作业</p><AppSyncEntry onSync={onImport}/></div>;
+  if (!snapshot) return <div className="empty learning-empty"><BookOpen size={30} strokeWidth={1.4}/><p>学习通作业</p><SyncResult learning={learning}/><AppSyncEntry onSync={onImport}/></div>;
   const summary = learningSummary(snapshot);
   const tasks = learningTasks(snapshot, { status, sort });
   return <div className="learning-tasks">
     <div className="learning-source"><strong>学习通作业</strong><button className="text-button" onClick={onImport}>同步作业<RefreshCw size={14}/></button></div>
-    <p className="learning-scope">已同步 {summary.courses} 门课程 · 最近读取 {dateTime(snapshot.collectedAt)}</p>
+    <SyncResult learning={learning}/><p className="learning-scope">本机保存 {summary.courses} 门课程 · 最近读取 {dateTime(snapshot.collectedAt)}</p>
     <div className="learning-toolbar"><div className="filter-chips">{[{ name: '未交', count: summary.pending }, { name: '待批阅', count: summary.reviewing }, { name: '其他', count: summary.other }].map(filter => <button className={status === filter.name ? 'selected' : ''} key={filter.name} aria-pressed={status === filter.name} onClick={() => setStatus(filter.name)}>{filter.name}<small>{filter.count}</small></button>)}</div><label className="learning-sort"><select aria-label="作业排序" value={sort} onChange={event => setSort(event.target.value)}><option value="deadline">按截止时间</option><option value="course">按课程</option></select></label></div>
-    {tasks.length ? <div className="learning-task-list">{tasks.map(task => <button className="learning-task" key={task.key} onClick={() => onTask(task)}><span className="learning-task-copy"><strong>{task.title}</strong><span className="learning-course-name">{task.courseName}</span><Deadline task={task} now={now}/></span><span className="learning-task-end"><small className={status === '未交' ? 'learning-pending' : ''}>{task.statusText}</small><ChevronRight size={16}/></span></button>)}</div> : <div className="empty learning-no-tasks"><BookOpen size={26} strokeWidth={1.4}/><p>{status === '其他' ? '没有其他状态的作业' : `没有${status}作业`}</p></div>}
+    {tasks.length ? <div className="learning-task-list">{tasks.map(task => <button className="learning-task" key={task.key} onClick={() => onTask(task)}><span className="learning-task-copy"><strong>{task.title}</strong><span className="learning-course-name">{task.courseName}</span>{learning.syncResult?.stale?.includes(learningCourseKey({ id: task.courseId, classId: task.classId })) && <small>上次记录</small>}<Deadline task={task} now={now}/></span><span className="learning-task-end"><small className={status === '未交' ? 'learning-pending' : ''}>{task.statusText}</small><ChevronRight size={16}/></span></button>)}</div> : <div className="empty learning-no-tasks"><BookOpen size={26} strokeWidth={1.4}/><p>{status === '其他' ? '没有其他状态的作业' : `没有${status}作业`}</p></div>}
     {summary.incomplete ? <p className="learning-note">{summary.incomplete} 门课程未完整读取，请在应用中重新同步。</p> : null}
     <p className="learning-note">当前显示本机记录，最新作业与时间可在应用中同步。</p>
   </div>;
@@ -82,9 +96,10 @@ export function LearningAccount({ learning, onImport, onView, onClear }) {
   const [error, setError] = useState('');
   const snapshot = learning.snapshot;
   return <div className="learning-account">
+    <SyncResult learning={learning}/>
     {snapshot ? <><div className="binding-status"><BookOpen size={21}/>作业已导入<small>本机保存</small></div><div className="info-box"><span>已同步 {snapshot.courses.length} 门课程</span><strong>{learningSummary(snapshot).tasks} 项作业</strong></div><p className="footnote">最近读取 {dateTime(snapshot.collectedAt)}</p><button className="primary-button" onClick={onView}>查看作业</button><button className="secondary-button" onClick={onImport}>同步作业</button><button className="text-button learning-clear" onClick={() => { try { onClear(); } catch (failure) { setError(failure.message); } }}>清除本机作业</button></> : <><p className="sheet-intro">登录后自动同步课程作业</p><button className="primary-button" onClick={onImport}>在应用中同步</button></>}
     {error ? <p className="learning-error" role="alert">{error}</p> : null}
-    <OfficialEntry onOpen={onImport}/>
+    <OfficialEntry/>
     <p className="learning-note">在 Android 应用中登录并同步，作业保存在本机。</p>
   </div>;
 }
@@ -93,5 +108,5 @@ export function LearningTaskDetails({ task, learning, onOpen }) {
   const now = useDeadlineNow(Boolean(task.deadline));
   const time = learningDeadlineInfo(task, now);
   const collectedAt = learning.courseCollectedAt[learningCourseKey({ id: task.courseId, classId: task.classId })] || learning.snapshot?.collectedAt;
-  return <><div className="detail-grid"><span>课程<strong>{task.courseName}</strong></span><span>状态<strong>{task.statusText}</strong></span><span>时间<strong>{time.label}{time.relative ? <><br/>{time.relative}</> : null}</strong></span><span>读取时间<strong>{dateTime(collectedAt)}</strong></span></div>{task.timeText && task.deadlineText ? <p className="learning-note">{task.timeText}</p> : null}{!task.courseComplete ? <p className="learning-note">此课程未完整读取，请在应用中重新同步。</p> : null}{isNativeApp() ? <button className="primary-button" onClick={onOpen}>打开学习通作业<ExternalLink size={16}/></button> : <a className="primary-button" href={task.url} target="_blank" rel="noopener noreferrer">打开学习通作业<ExternalLink size={16}/></a>}<p className="learning-note">链接过期时，请在应用中重新同步。</p></>;
+  return <><h3 className="learning-detail-title">{task.title}</h3><div className="detail-grid"><span>课程<strong>{task.courseName}</strong></span><span>状态<strong>{task.statusText}</strong></span><span>时间<strong>{time.label}{time.relative ? <><br/>{time.relative}</> : null}</strong></span><span>读取时间<strong>{dateTime(collectedAt)}</strong></span></div>{task.timeText && task.deadlineText ? <p className="learning-note">{task.timeText}</p> : null}{!task.courseComplete ? <p className="learning-note">此课程未完整读取，请在应用中重新同步。</p> : null}{isNativeApp() ? <button className="primary-button" onClick={onOpen}>打开学习通作业<ExternalLink size={16}/></button> : <a className="primary-button" href={task.url} target="_blank" rel="noopener noreferrer">打开学习通作业<ExternalLink size={16}/></a>}<p className="learning-note">链接过期时，请在应用中重新同步。</p></>;
 }
