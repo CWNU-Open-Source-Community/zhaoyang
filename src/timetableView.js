@@ -27,6 +27,11 @@ export function weekDates(semester, week) {
   return Array.from({ length: 7 }, (_, day) => addDays(semester.startDate, (week - 1) * 7 + day));
 }
 
+export function selectWeekDay(dates, pickedDate, today) {
+  const picked = dates.indexOf(pickedDate);
+  return picked >= 0 ? picked : Math.max(0, dates.indexOf(today));
+}
+
 export function formatDate(date) {
   const [, month, day] = date.split('-').map(Number);
   return `${month}月${day}日`;

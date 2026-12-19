@@ -99,6 +99,7 @@ jobs:
       - name: Verify APK signature and bundled assets
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_PATH"
+          unzip -tq "$APK_PATH" 'assets/web/assets/ZhaoyangReading-*.woff2' assets/web/fonts/OFL-SourceHanSerif.txt
           unzip -tq "$APK_PATH" assets/web/index.html assets/web/fonts/SourceHanSerifCN-VF.woff2 \
             assets/notice-sources.json assets/academic-import.js assets/learning-import.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

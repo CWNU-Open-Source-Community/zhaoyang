@@ -10,9 +10,18 @@ internal data class LearningTask(val id: String, val title: String, val statusTe
 internal data class LearningCourse(val id: String, val classId: String, val name: String, val tasks: List<LearningTask>, val collectedAt: Long)
 internal data class LearningSnapshot(val accountId: String, val courses: List<LearningCourse>)
 internal data class LearningRead(val text: String, val identity: LearningIdentity)
-internal data class LearningBatch(val reads: List<LearningRead>, val failures: List<String>, val total: Int)
+internal data class LearningBatch(val reads: List<LearningRead>, val failures: List<String>, val total: Int, val failedScopes: List<LearningIdentity> = emptyList())
+
+internal data class LearningCourseScope(val accountId: String, val courseId: String, val classId: String)
+internal data class LearningSyncResult(
+    val savedByAccount: Map<String, Int>,
+    val stale: Set<LearningCourseScope>,
+)
 
 internal object LearningParser {
+    fun accountId(account: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(("chaoxing:" + account).toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
     fun parse(text: String, expected: LearningIdentity? = null): LearningSnapshot {
         require(text.length <= 8_000_000)
         val root = JSONObject(text)
@@ -45,8 +54,7 @@ internal object LearningParser {
             LearningCourse(courseId, classId, value.string("name", 300), parsed, collectedAt)
         }
         require(courses.map { it.id to it.classId }.distinct().size == courses.size)
-        val hash = MessageDigest.getInstance("SHA-256").digest(("chaoxing:" + account).toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-        return LearningSnapshot(hash, courses)
+        return LearningSnapshot(accountId(account), courses)
     }
 
     private fun JSONObject.string(key: String, max: Int = 500): String {
