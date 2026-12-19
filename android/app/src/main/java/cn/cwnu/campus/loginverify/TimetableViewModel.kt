@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -104,18 +106,23 @@ internal class TimetableViewModel(application: Application) : AndroidViewModel(a
         }
     }
 
-    fun clear() {
-        if (mutableState.value.loading) return
+    fun clear(): Deferred<Boolean>? {
+        if (mutableState.value.loading) return null
         operation?.cancel()
         val current = ++generation
         mutableState.value = mutableState.value.copy(loading = true)
-        operation = viewModelScope.launch {
+        return viewModelScope.async {
             try {
                 withContext(Dispatchers.IO) { repository.clear() }
-                if (current == generation) mutableState.value = TimetableUiState(loading = false, message = "已清除本机保存的全部账户课表。")
+                if (current != generation) return@async false
+                mutableState.value = TimetableUiState(loading = false, message = "已清除本机保存的全部账户课表。")
+                true
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { if (current == generation) mutableState.value = mutableState.value.copy(loading = false, message = "本机课表清理失败，请重试。") }
-        }
+            catch (_: Exception) {
+                if (current == generation) mutableState.value = mutableState.value.copy(loading = false, message = "本机课表清理失败，请重试。")
+                false
+            }
+        }.also { operation = it }
     }
     override fun onCleared() { operation?.cancel(); repository.close(); super.onCleared() }
 }

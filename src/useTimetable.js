@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { validateTimetable } from '../shared/timetable.mjs';
-import { isNativeApp, nativeAction } from './nativeBridge.js';
+import { clearNativeRecords, isNativeApp, nativeAction } from './nativeBridge.js';
 import useNativeState from './useNativeState.js';
 
 export const TIMETABLE_STORAGE_KEY = 'cwnu-timetable-v1';
@@ -62,7 +62,7 @@ export default function useTimetable() {
   if (native) {
     const scope = nativeSnapshot ? JSON.stringify([nativeSnapshot.accountKey, nativeSnapshot.semester.id]) : '';
     return {
-      snapshot: nativeSnapshot, mode: nativeSnapshot ? 'imported' : 'empty', hidden: nativeHidden.scope === scope ? nativeHidden.ids : [],
+      clearScope: nativeState.timetableClearScope, snapshot: nativeSnapshot, mode: nativeSnapshot ? 'imported' : 'empty', hidden: nativeHidden.scope === scope ? nativeHidden.ids : [],
       importSnapshot: () => nativeAction('openTimetableImport'), setMode: () => {},
       setHidden: ids => {
         const next = { scope, ids };
@@ -70,10 +70,16 @@ export default function useTimetable() {
         catch { throw new Error('隐藏课程的设置未能保存，请释放存储空间后重试。'); }
         setNativeHidden(next);
       },
-      clear: async () => {
-        await nativeAction('clearTimetable');
-        localStorage.removeItem(NATIVE_HIDDEN_KEY);
-        setNativeHidden({ scope: '', ids: [] });
+      clear: () => {
+        // Only remove the preference that existed at confirmation; a later
+        // import/edit must not be wiped by a retry of post-commit cleanup.
+        const before = localStorage.getItem(NATIVE_HIDDEN_KEY);
+        return clearNativeRecords('clearTimetable', () => {
+          if (localStorage.getItem(NATIVE_HIDDEN_KEY) === before) {
+            localStorage.removeItem(NATIVE_HIDDEN_KEY);
+            setNativeHidden({ scope: '', ids: [] });
+          }
+        });
       },
     };
   }

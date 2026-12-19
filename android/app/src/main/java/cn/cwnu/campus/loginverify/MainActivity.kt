@@ -93,9 +93,9 @@ class MainActivity : ComponentActivity() {
                                     "refreshCampus" -> campus.refresh()
                                     "disconnectCampus" -> campus.logout()
                                     "openTimetableImport" -> { check(!timetable.state.value.loading) { "课表正在读取，请稍后重试。" }; timetable.openImport(); page = NativePage("timetable") }
-                                    "clearTimetable" -> { check(!timetable.state.value.loading); timetable.clear() }
+                                    "clearTimetable" -> { check(timetable.clear()?.await() == true) { "本机课表未清除，请稍后重试。" }; result = JSONObject().put("cleared", true) }
                                     "openLearningSync" -> { learning.requestSync(); page = NativePage("learning") }
-                                    "clearLearning" -> { check(!learning.state.value.loading); learning.clear() }
+                                    "clearLearning" -> { check(learning.clear()?.await() == true) { "本机作业未清除，请稍后重试。" }; result = JSONObject().put("cleared", true) }
                                     "openLife" -> page = NativePage("life")
                                     "openHaile" -> startActivity(Intent(this@MainActivity, HaileActivity::class.java))
                                     "openCampusCode", "openCampusTransactions", "openCampusElectricity", "openCampusService" -> {
